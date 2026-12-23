@@ -162,7 +162,8 @@ namespace Diplomacy.Messengers
                 if (IsTargetHeroAvailable(messenger.TargetHero) && !messenger.Arrived)
                     UpdateMessengerPosition(messenger);
 
-                if (messenger.Arrived && MessengerArrived(messenger))
+                // One dialogue at a time: the accepted messenger may still be waiting for the map to become active.
+                if (_activeMessenger is null && messenger.Arrived && MessengerArrived(messenger))
                     break;
             }
         }
@@ -247,7 +248,7 @@ namespace Diplomacy.Messengers
                         int bribeValue = (int) (additionalExpenses?.Value ?? 0f);
                         if (bribeValue > 0)
                             BribeGuardsAction.Apply(messenger.TargetHero.CurrentSettlement, bribeValue);
-                        StartDialogue(messenger.TargetHero, messenger);
+                        Game.Current.AfterTick += StartDialogueOnceMapIsActive;
                     },
                     () => { RemoveMessenger(messenger); }), true);
                 return true;
@@ -259,6 +260,30 @@ namespace Diplomacy.Messengers
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// The game runs an inquiry's button action before it closes the inquiry, so the map is still disabled and
+        /// the engine still paused at that point, and stays so if another pausing inquiry is queued. A mission
+        /// opened from the action itself would start in that state, so wait for the first frame without it.
+        /// </summary>
+        private void StartDialogueOnceMapIsActive(float dt)
+        {
+            if (InformationManager.IsAnyInquiryActive() || GameStateManager.Current.ActiveStateDisabledByUser)
+                return;
+
+            Game.Current.AfterTick -= StartDialogueOnceMapIsActive;
+
+            var messenger = _activeMessenger!;
+            if (IsTargetHeroAvailableNow(messenger.TargetHero) && IsPlayerHeroAvailable())
+            {
+                StartDialogue(messenger.TargetHero, messenger);
+                return;
+            }
+
+            // Not every inquiry stops time, so things may have changed since the messenger was accepted. It stays
+            // with the recipient and is announced again once both sides can talk.
+            _activeMessenger = null;
         }
 
         private static bool IsPlayerHeroAvailable()
