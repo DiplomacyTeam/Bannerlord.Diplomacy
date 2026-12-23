@@ -158,6 +158,14 @@ namespace Diplomacy.CivilWar
                     DeadRebelKingdoms.Add(kingdom);
                 }
             }
+            //Free clans stuck in a destroyed kingdom. Before 1.5.7 a rebellion without fiefs lost its kingdom as it
+            //started, and its other clans still joined it. The game leaves a destroyed kingdom without a ruler and
+            //expects no living clan in it, so its lord dialogues fail on the missing leader.
+            var strandedClans = Clan.All.Where(clan => !clan.IsEliminated && clan.Kingdom is { IsEliminated: true }).ToList();
+            foreach (var clan in strandedClans)
+            {
+                ChangeKingdomAction.ApplyByLeaveByKingdomDestruction(clan, showNotification: false);
+            }
         }
 
         public static IReadOnlyDictionary<Kingdom, List<RebelFaction>> AllRebelFactions => Instance!.RebelFactions;
