@@ -16,8 +16,19 @@ namespace Diplomacy.CivilWar.Actions
             // kingdom's settlements until no other clan is left to lose its influence.
             var rebelKingdomClans = rebelKingdom.Clans.Where(c => !c.IsEliminated).OrderBy(c => c.Settlements.Count > 0).ToList();
 
+            // Joining the parent kingdom would turn the mercenaries the rebels hired into vassals, who can be voted
+            // fiefs. Noted up front, because a clan pushed out of a destroyed kingdom is no longer a mercenary.
+            var mercenaryClans = rebelKingdomClans.Where(c => c.IsUnderMercenaryService).ToList();
+
             foreach (var clan in rebelKingdomClans)
             {
+                if (mercenaryClans.Contains(clan))
+                {
+                    if (clan.Kingdom == rebelKingdom)
+                        ChangeKingdomAction.ApplyByLeaveKingdomAsMercenary(clan, showNotification: false);
+                    continue;
+                }
+
                 // make sure to retain influence
                 var influence = clan.Influence;
                 ChangeKingdomAction.ApplyByJoinToKingdom(clan, parentKingdom, showNotification: false);
