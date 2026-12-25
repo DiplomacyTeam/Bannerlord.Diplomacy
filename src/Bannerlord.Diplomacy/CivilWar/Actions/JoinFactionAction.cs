@@ -1,4 +1,5 @@
 ﻿using Diplomacy.CivilWar.Factions;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.CivilWar.Scoring;
 using Diplomacy.Extensions;
 
@@ -20,7 +21,7 @@ namespace Diplomacy.CivilWar.Actions
             rebelFaction.AddClan(clan);
 
             // announce new supporters of factions in the player's kingdom
-            if (rebelFaction.ParentKingdom == Clan.PlayerClan.Kingdom && clan != Clan.PlayerClan)
+            if (rebelFaction.ParentKingdom == Clan.PlayerClan.Kingdom && clan != Clan.PlayerClan && !SecretPlotManager.IsSecret(rebelFaction))
                 InformationManager.DisplayMessage(new InformationMessage(GetJoinedText(clan, rebelFaction).ToString()));
         }
 
@@ -38,6 +39,9 @@ namespace Diplomacy.CivilWar.Actions
             // a clan pledged to the player's faction doesn't join another faction until the pledge ends
             if (FactionRecruitmentManager.Instance?.GetPledgedFaction(clan) is { } pledgedFaction && pledgedFaction != rebelFaction)
                 return false;
+            // neither does a clan that promised its ruler to stay out of plots
+            if (SecretPlotManager.IsPledgedLoyal(clan))
+                return false;
             var score = RebelFactionScoringModel.GetDemandScore(clan, rebelFaction);
             return score.ResultNumber >= RebelFactionScoringModel.RequiredScore;
         }
@@ -47,6 +51,7 @@ namespace Diplomacy.CivilWar.Actions
             if (!rebelFaction.Clans.Contains(clan) || !IsEligibleMember(clan, rebelFaction))
                 return false;
             return (FactionRecruitmentManager.Instance?.HasActivePledge(clan, rebelFaction) ?? false)
+                   || SecretPlotManager.IsInformant(clan, rebelFaction)
                    || RebelFactionScoringModel.GetDemandScore(clan, rebelFaction).ResultNumber >= RebelFactionScoringModel.RequiredScore;
         }
 
@@ -128,8 +133,10 @@ namespace Diplomacy.CivilWar.Actions
             var sponsoredFaction = otherFactions.FirstOrDefault(x => x.SponsorClan == clan);
             if (sponsoredFaction is not null)
             {
-                yield return new TextObject("{=FRleadsOther}This clan leads {FACTION_NAME} and cannot join another faction.")
-                    .SetTextVariable("FACTION_NAME", sponsoredFaction.Name);
+                yield return SecretPlotManager.IsSecret(sponsoredFaction)
+                    ? GetSecretRefusal()
+                    : new TextObject("{=FRleadsOther}This clan leads {FACTION_NAME} and cannot join another faction.")
+                        .SetTextVariable("FACTION_NAME", sponsoredFaction.Name);
             }
 
             // can't join a faction you're already a member of
@@ -142,9 +149,14 @@ namespace Diplomacy.CivilWar.Actions
             var secessionFaction = otherFactions.FirstOrDefault(x => x.RebelDemandType == RebelDemandType.Secession && x.Clans.Contains(clan));
             if (secessionFaction is not null)
             {
-                yield return new TextObject("{=FRsecession}This clan supports {FACTION_NAME}, a secession faction, and cannot join another faction.")
-                    .SetTextVariable("FACTION_NAME", secessionFaction.Name);
+                yield return SecretPlotManager.IsSecret(secessionFaction)
+                    ? GetSecretRefusal()
+                    : new TextObject("{=FRsecession}This clan supports {FACTION_NAME}, a secession faction, and cannot join another faction.")
+                        .SetTextVariable("FACTION_NAME", secessionFaction.Name);
             }
         }
+
+        private static TextObject GetSecretRefusal()
+            => new("{=SPnoJoin}This clan refuses to join any faction, and will not say why.");
     }
 }

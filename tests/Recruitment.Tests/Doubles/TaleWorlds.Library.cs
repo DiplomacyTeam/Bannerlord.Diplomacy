@@ -9,6 +9,8 @@ namespace TaleWorlds.Library
     {
         public static List<InformationMessage> Messages { get; } = new();
         public static void DisplayMessage(InformationMessage message) => Messages.Add(message);
+        public static List<TaleWorlds.Core.InquiryData> Inquiries { get; } = new();
+        public static void ShowInquiry(TaleWorlds.Core.InquiryData data, bool pauseGameActiveState = false) => Inquiries.Add(data);
     }
 
     public sealed class InformationMessage

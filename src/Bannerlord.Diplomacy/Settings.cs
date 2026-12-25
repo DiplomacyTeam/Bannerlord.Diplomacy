@@ -375,6 +375,34 @@ namespace Diplomacy
         [SettingPropertyGroup(HeadingCivilWar)]
         public int FactionRecruitmentRelationshipEffect { get; set; } = 25;
 
+        [SettingPropertyBool("{=SPsetOn1}Enable Secret Plots", Order = 20, RequireRestart = false, HintText = "{=SPsetOn2}Rebel factions form in secret. You learn of them from intercepted letters, and rulers can confront, buy off, blackmail, turn or arrest the plotters. Disabling makes every faction public again, also in a running campaign. Default value is enabled.")]
+        [SettingPropertyGroup(HeadingCivilWar)]
+        public bool EnableSecretPlots { get; set; } = true;
+
+        [SettingPropertyFloatingInteger("{=SPsetCh1}Daily Chance To Intercept Plot Letters", 0, 1, "#0%", Order = 21, RequireRestart = false, HintText = "{=SPsetCh2}The daily chance to learn something about a secret plot in your kingdom. It grows with the number of plotters, triples with an informant among them, and is halved for vassals and while the plotters are being careful. Default value is 8%.")]
+        [SettingPropertyGroup(HeadingCivilWar)]
+        public float PlotLetterInterceptionChance { get; set; } = 0.08f;
+
+        [SettingPropertyFloatingInteger("{=SPsetFa1}False Lead Chance", 0, 1, "#0%", Order = 22, RequireRestart = false, HintText = "{=SPsetFa2}The chance that a rumor about a secret plot names an innocent clan. The first clue and proof are always true. Default value is 25%.")]
+        [SettingPropertyGroup(HeadingCivilWar)]
+        public float PlotFalseLeadChance { get; set; } = 0.25f;
+
+        [SettingPropertyInteger("{=SPsetWa1}Minimum Plot Warning In Days", 0, 120, Order = 23, RequireRestart = false, HintText = "{=SPsetWa2}The minimum time between your first clue about a secret plot in your kingdom and the start of its rebellion, unless you provoke it. Default value is 10.")]
+        [SettingPropertyGroup(HeadingCivilWar)]
+        public int MinimumPlotWarningInDays { get; set; } = 10;
+
+        [SettingPropertyInteger("{=SPsetCo1}Plotter Buy-Off Cost", 0, 100000, Order = 24, RequireRestart = false, HintText = "{=SPsetCo2}The gold per clan tier it takes to buy a proven plotter off. The leader of a plot costs twice as much. Default value is 10000.")]
+        [SettingPropertyGroup(HeadingCivilWar)]
+        public int PlotterBuyOffCost { get; set; } = 10000;
+
+        [SettingPropertyInteger("{=SPsetPl1}Plotter Loyalty Pledge Duration", 0, 1000, Order = 25, RequireRestart = false, HintText = "{=SPsetPl2}Days during which a plotter who was bought off or arrested won't start or join another faction. Blackmail lasts half as long. The pledge ends if the throne changes hands. Default value is 60.")]
+        [SettingPropertyGroup(HeadingCivilWar)]
+        public int PlotterLoyaltyPledgeInDays { get; set; } = 60;
+
+        [SettingPropertyBool("{=SPsetAn1}Show Secret Plots Announcement", Order = 26, RequireRestart = false, HintText = "{=SPsetAn2}Introduces secret plots the next time you are on the campaign map, then turns itself off. Default value is enabled.")]
+        [SettingPropertyGroup(HeadingCivilWar)]
+        public bool ShowSecretPlotsAnnouncement { get; set; } = true;
+
         /*
 [SettingPropertyBool("{=ZIf1tRII}Enable Coalitions", RequireRestart = false, HintText = "{=8v8q0OGu}Enables coalitions, which allow factions to band together against a strong, expansionist faction. Default value is enabled.")]
 [SettingPropertyGroup(HeadingCoalitions, IsMainToggle = true, GroupOrder = (int)GroupOrder.HeadingCoalitions)]

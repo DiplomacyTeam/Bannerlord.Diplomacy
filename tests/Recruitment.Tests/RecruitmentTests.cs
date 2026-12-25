@@ -23,7 +23,7 @@ namespace Recruitment.Tests
         public RecruitmentTests()
         {
             CampaignTime.NowDays = 100;
-            Settings.Instance = new();
+            Settings.Instance = new() { EnableSecretPlots = false };
             _player = new() { Kingdom = _kingdom, Influence = 100 };
             _target = new() { Kingdom = _kingdom, Support = 75 };
             Clan.PlayerClan = _player;

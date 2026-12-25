@@ -1,4 +1,5 @@
 ﻿using Diplomacy.CivilWar.Actions;
+using Diplomacy.CivilWar.Plots;
 
 using JetBrains.Annotations;
 
@@ -148,6 +149,9 @@ namespace Diplomacy.CivilWar.Factions
                     RebelFactionManager.DestroyRebelFaction(this);
                     return;
                 }
+
+                if (clan == Clan.PlayerClan && !AtWar)
+                    SecretPlotManager.Instance?.RememberMembers(this);
 
                 if (clan == SponsorClan)
                 {

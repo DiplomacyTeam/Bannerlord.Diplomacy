@@ -1,6 +1,7 @@
 ﻿using Diplomacy.CivilWar;
 using Diplomacy.CivilWar.Actions;
 using Diplomacy.CivilWar.Factions;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.CivilWar.Scoring;
 using Diplomacy.DiplomaticAction.WarPeace;
 using Diplomacy.Extensions;
@@ -203,7 +204,8 @@ namespace Diplomacy.CampaignBehaviors
             else
             {
                 // if rebel faction has enough support, start rebellion
-                if (!ownFaction.AtWar && ownFaction.HasCriticalSupport && rand < Settings.Instance!.DailyChanceToStartCivilWar)
+                if (!ownFaction.AtWar && ownFaction.HasCriticalSupport && rand < Settings.Instance!.DailyChanceToStartCivilWar
+                    && SecretPlotManager.CanRebel(ownFaction))
                 {
                     StartRebellionAction.Apply(ownFaction);
                     // need to return as starting a rebellion eliminates all other factions and we don't want to continue calculating
