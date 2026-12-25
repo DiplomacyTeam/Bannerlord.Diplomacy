@@ -1,4 +1,5 @@
 ﻿using Diplomacy.CivilWar.Actions;
+using Diplomacy.CivilWar.Plots;
 
 using System.Collections.Generic;
 
@@ -55,10 +56,19 @@ namespace Diplomacy.CivilWar.Factions
 
         public void DestroyFactionBecauseDemandSatisfied()
         {
+            var isHidden = SecretPlotManager.IsHidden(this);
+            var knownName = SecretPlotManager.GetKnownName(this);
+
             ConsolidateKingdomsAction.Apply(this);
             RebelFactionManager.DestroyRebelFaction(this);
+            // it got what it wanted, so it isn't reported as a plot that fell apart
+            SecretPlotManager.Instance?.Forget(this);
 
-            var strVars = new Dictionary<string, object> { { "PARENT_KINGDOM", ParentKingdom.Name }, { "REBELS", Name } };
+            // the player never heard of a hidden plot, so there is nothing to tell
+            if (isHidden)
+                return;
+
+            var strVars = new Dictionary<string, object> { { "PARENT_KINGDOM", ParentKingdom.Name }, { "REBELS", knownName } };
             InformationManager.ShowInquiry(
                 new InquiryData(
                     _TAbdicateTitle.ToString(),

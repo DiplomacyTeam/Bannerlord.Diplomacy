@@ -1,4 +1,5 @@
 ﻿using Diplomacy.CivilWar.Factions;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.CivilWar.Scoring;
 using Diplomacy.Costs;
 using Diplomacy.Extensions;
@@ -23,7 +24,11 @@ namespace Diplomacy.CivilWar.Actions
             var clan = rebelFaction.SponsorClan;
             RebelFactionManager.RegisterRebelFaction(rebelFaction);
             new InfluenceCost(clan, InfluenceCost).ApplyCost();
-            if (kingdom == Hero.MainHero.MapFaction)
+            // what is announced now doesn't become a secret when secret plots are enabled later
+            if (!SecretPlotManager.IsEnabled)
+                SecretPlotManager.Instance?.Expose(rebelFaction);
+
+            if (kingdom == Hero.MainHero.MapFaction && !SecretPlotManager.IsSecret(rebelFaction))
             {
                 var strVars = new Dictionary<string, object> {
                         { "KINGDOM", rebelFaction.ParentKingdom.Name },
@@ -46,7 +51,7 @@ namespace Diplomacy.CivilWar.Actions
         public static bool ShouldApply(RebelFaction rebelFaction)
         {
             var clan = rebelFaction.SponsorClan;
-            if (!CanApply(clan, default, out _))
+            if (!CanApply(clan, default, out _) || SecretPlotManager.IsPledgedLoyal(clan))
             {
                 return false;
             }

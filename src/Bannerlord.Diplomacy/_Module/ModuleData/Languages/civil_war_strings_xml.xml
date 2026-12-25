@@ -175,5 +175,103 @@
     <string id="FNnameTtl" text="Name Your Faction" />
     <string id="FNnameTxt" text="Choose the name your faction will be known by." />
     <string id="FNrenBtn" text="Rename Faction" />
+
+    <!-- Secret plots -->
+    <string id="SPaAccus" text="Then there is no point in denying it. What do you want from me?" />
+    <string id="SPaBlack" text="You leave me no choice. I will not forget this." />
+    <string id="SPaBuyOf" text="A generous offer. You will hear no more of this from me." />
+    <string id="SPaClear" text="I have no part in any plot, and I can account for every letter I have sent. See for yourself." />
+    <string id="SPaConfs" text="So you know. Yes, I listened to them. What will you do now?" />
+    <string id="SPactArr" text="Have their leader arrested" />
+    <string id="SPactSpH" text="Opens the page of their leader. Meet them in person or send a messenger, and bring up the plot." />
+    <string id="SPactSpk" text="Speak to them" />
+    <string id="SPactTxt" text="What do you want to do about {CLAN}?" />
+    <string id="SPaDenie" text="You insult me. I will not dignify that with an answer." />
+    <string id="SPadvRul" text="Speak to them about it, in person or by messenger, or open Factions on the kingdom screen to act. An arrest without proof will set off the rebellion." />
+    <string id="SPadvVas" text="You can find the plot under Factions on the kingdom screen, and join it if you share its cause." />
+    <string id="SPaInfNo" text="I may be a plotter, but I don&apos;t betray my friends. They will hear that you know." />
+    <string id="SPaInfYe" text="Very well. I will send word whenever they meet." />
+    <string id="SPannOff" text="Turn It Off" />
+    <string id="SPannTtl" text="New in Diplomacy: Secret Plots" />
+    <string id="SPannTxt" text="Rebel factions no longer announce themselves. They gather in secret, and you learn of them from intercepted letters: a rumor, a name, and sometimes proof.{newline} {newline}As a ruler you can confront suspects, buy plotters off, blackmail them, turn them into informants or have them arrested. Arrest someone without proof, and the plotters rise at once.{newline} {newline}Factions that already exist in your campaign stay public. You can change this at any time in the mod options, under Civil Wars." />
+    <string id="SPannYes" text="Keep It On" />
+    <string id="SParrBat" text="The head of this clan is in the middle of a battle or a siege." />
+    <string id="SParrGon" text="Nobody knows where the head of this clan is right now." />
+    <string id="SParrJal" text="You need a town or castle of your own to hold a prisoner." />
+    <string id="SParsLed" text="{LEADER} of {CLAN} has been seized and taken to the dungeon of {SETTLEMENT}. Without its leader, the plot has collapsed." />
+    <string id="SParsTtl" text="Plotter Arrested" />
+    <string id="SParsTxt" text="{LEADER} of {CLAN} has been seized and taken to the dungeon of {SETTLEMENT}." />
+    <string id="SPblkHnt" text="They leave the plot, speak up for you at court (+{INFLUENCE} influence), and stay out of plots for {DAYS} days. They will hate you for it." />
+    <string id="SPbuyHnt" text="They leave the plot on good terms, and stay out of others for {DAYS} days." />
+    <string id="SPchance" text="Chance of success: {CHANCE}%" />
+    <string id="SPclrdLg" text="{CLAN} turns out to have no part in the plot." />
+    <string id="SPcnfHnt" text="Without proof, you have to judge whether they are lying. If you can&apos;t tell, they will resent the question, and plotters will be more careful.{newline}{CHANCE_TEXT}" />
+    <string id="SPcnfLed" text="You have proof. {LEADER} will be taken to the dungeon of {SETTLEMENT}, and the plot will collapse without its leader. They and their friends will hold it against you." />
+    <string id="SPcnfPrv" text="You have proof. {LEADER} will be taken to the dungeon of {SETTLEMENT}, and their clan will leave the plot. They and their friends will hold it against you." />
+    <string id="SPcnfSus" text="You have no proof. {LEADER} will be warned, and the plotters will rise at once, along with every clan that fears to be next. This starts a civil war." />
+    <string id="SPcnfTtl" text="Arrest {LEADER}?" />
+    <string id="SPcnfYes" text="Order the Arrest" />
+    <string id="SPcooldn" text="You have already pressed them on this. Give it {DAYS} more days." />
+    <string id="SPdAccus" text="I know that you are plotting against me." />
+    <string id="SPdBlack" text="I will keep your letters safe, for as long as you do as I say." />
+    <string id="SPdBuyOf" text="Everyone has a price. Take {PLOTTER_PRICE}{GOLD_ICON}, and stay out of it." />
+    <string id="SPdConfr" text="I hear your name whispered in connection with a plot. Is there any truth to it?" />
+    <string id="SPdemdLg" text="An intercepted letter reveals what the plotters are after. {DEMAND}" />
+    <string id="SPdInfor" text="Go back to your friends, and tell me everything they say." />
+    <string id="SPdiscov" text="First Heard Of: {CAMPAIGN_TIME}" />
+    <string id="SPdLetGo" text="For now, just remember that I know." />
+    <string id="SPdRespA" text="{SECRET_PLOT_RESPONSE}" />
+    <string id="SPdRespB" text="{SECRET_PLOT_RESPONSE}" />
+    <string id="SPdRespC" text="{SECRET_PLOT_RESPONSE}" />
+    <string id="SPendLog" text="A plot has fallen apart: {PLOT}." />
+    <string id="SPevInfo" text="Your informant" />
+    <string id="SPevLabl" text="Evidence" />
+    <string id="SPevProv" text="Proven" />
+    <string id="SPevSusp" text="Suspected" />
+    <string id="SPfailLg" text="{LEADER} of {CLAN} was warned in time and escaped. The plotters are rising." />
+    <string id="SPfstPrf" text="A courier was stopped on the road with a sealed letter. Clans of your kingdom are gathering in secret against {RULER}. The letter bears the seal of {CLAN}, which is all the proof you need against them." />
+    <string id="SPfstSus" text="A courier was stopped on the road with a sealed letter. Clans of your kingdom are gathering in secret against {RULER}. The letter mentions {CLAN}, but it proves nothing." />
+    <string id="SPfstTtl" text="Whispers of Treason" />
+    <string id="SPhelpTx" text="{FACTION_HELP}{newline} {newline}Factions gather in secret. They are listed here once you learn of them from an intercepted letter." />
+    <string id="SPhntInf" text="They report to you, and will stay loyal if the plotters rise." />
+    <string id="SPhntLed" text="They lead the plot. They can be bought off, blackmailed, or arrested." />
+    <string id="SPhntPrv" text="They can be bought off, blackmailed, turned into an informant, or arrested." />
+    <string id="SPhntSus" text="Confront them to learn the truth, or wait for proof." />
+    <string id="SPinfHnt" text="They stay in the plot, but report to you and won&apos;t rebel. If they refuse, the plotters will be more careful.{newline}{CHANCE_TEXT}" />
+    <string id="SPinfLed" text="They lead the plot, and will not betray it from within." />
+    <string id="SPinfOne" text="There is nobody left to inform on." />
+    <string id="SPinfTtl" text="Informant Discovered" />
+    <string id="SPinfTxt" text="The plotters have found out that {CLAN} was reporting to you, and cast them out. They will be more careful from now on." />
+    <string id="SPleftLg" text="{CLAN} no longer wants any part in the plot." />
+    <string id="SPnewsBd" text="{NEWS}{newline} {newline}{ADVICE}" />
+    <string id="SPnoJoin" text="This clan refuses to join any faction, and will not say why." />
+    <string id="SPnonePb" text="You know of no factions in this kingdom." />
+    <string id="SPnoneSc" text="You know of no factions in your kingdom. If anyone is plotting in secret, sooner or later one of their letters will be intercepted." />
+    <string id="SPprfLed" text="An intercepted letter bears the seal of {CLAN}, and it gives orders to the other plotters. They are the ones leading the plot." />
+    <string id="SPprfTtl" text="Proof of Treason" />
+    <string id="SPprfTxt" text="An intercepted letter bears the seal of {CLAN}. There is no doubt left that they are part of the plot." />
+    <string id="SPrivlLg" text="Asking around for supporters, you hear that others are already plotting against {RULER}." />
+    <string id="SPsetAn1" text="Show Secret Plots Announcement" />
+    <string id="SPsetAn2" text="Introduces secret plots the next time you are on the campaign map, then turns itself off. Default value is enabled." />
+    <string id="SPsetCh1" text="Daily Chance To Intercept Plot Letters" />
+    <string id="SPsetCh2" text="The daily chance to learn something about a secret plot in your kingdom. It grows with the number of plotters, triples with an informant among them, and is halved for vassals and while the plotters are being careful. Default value is 8%." />
+    <string id="SPsetCo1" text="Plotter Buy-Off Cost" />
+    <string id="SPsetCo2" text="The gold per clan tier it takes to buy a proven plotter off. The leader of a plot costs twice as much. Default value is 10000." />
+    <string id="SPsetFa1" text="False Lead Chance" />
+    <string id="SPsetFa2" text="The chance that a rumor about a secret plot names an innocent clan. The first clue and proof are always true. Default value is 25%." />
+    <string id="SPsetOn1" text="Enable Secret Plots" />
+    <string id="SPsetOn2" text="Rebel factions form in secret. You learn of them from intercepted letters, and rulers can confront, buy off, blackmail, turn or arrest the plotters. Disabling makes every faction public again, also in a running campaign. Default value is enabled." />
+    <string id="SPsetPl1" text="Plotter Loyalty Pledge Duration" />
+    <string id="SPsetPl2" text="Days during which a plotter who was bought off or arrested won&apos;t start or join another faction. Blackmail lasts half as long. The pledge ends if the throne changes hands. Default value is 60." />
+    <string id="SPsetWa1" text="Minimum Plot Warning In Days" />
+    <string id="SPsetWa2" text="The minimum time between your first clue about a secret plot in your kingdom and the start of its rebellion, unless you provoke it. Default value is 10." />
+    <string id="SPstayLg" text="{CLAN} refuses to take up arms against you, as agreed." />
+    <string id="SPsusLbl" text="{CLAN} ({EVIDENCE})" />
+    <string id="SPsuspcs" text="Suspects" />
+    <string id="SPsuspLg" text="Rumor has it that {CLAN} is involved in a plot: {PLOT}." />
+    <string id="SPsusTtl" text="Deal With Suspects" />
+    <string id="SPsusTxt" text="Choose a clan to act against. Without proof, a suspect may well be innocent." />
+    <string id="SPunkDem" text="Unknown" />
+    <string id="SPunkNam" text="Secret Conspiracy" />
   </strings>
 </base>

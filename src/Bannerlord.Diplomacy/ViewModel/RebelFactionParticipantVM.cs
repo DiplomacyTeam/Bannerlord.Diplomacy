@@ -1,5 +1,6 @@
 ﻿using Diplomacy.CivilWar;
 using Diplomacy.CivilWar.Factions;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.CivilWar.Scoring;
 using Diplomacy.Helpers;
 
@@ -29,17 +30,27 @@ namespace Diplomacy.ViewModel
 
         public RebelFactionParticipantVM(Clan clan, RebelFaction rebelFaction, Action onComplete) : base(clan)
         {
-            var explainedNumber = RebelFactionScoringModel.GetDemandScore(clan, rebelFaction);
             _onComplete = onComplete;
 
             List<TooltipProperty> list = new()
             {
                 new TooltipProperty(_TClanText.ToString(), clan.Name.ToString(), 0, false, TooltipProperty.TooltipPropertyFlags.Title),
-                new TooltipProperty(new TextObject("{=TvSHYACm}Strength").ToString(), Convert.ToString((int) Math.Round(clan.CurrentTotalStrength)), 0),
-                new TooltipProperty(_TCurrentScore.ToString(), $"{explainedNumber.ResultNumber:0.##}", 0, false,
-                    TooltipProperty.TooltipPropertyFlags.Title)
+                new TooltipProperty(new TextObject("{=TvSHYACm}Strength").ToString(), Convert.ToString((int) Math.Round(clan.CurrentTotalStrength)), 0)
             };
+            var isSecret = SecretPlotManager.IsSecret(rebelFaction);
+            if (isSecret || SecretPlotManager.IsInformant(clan, rebelFaction))
+                list.Add(new TooltipProperty(new TextObject("{=SPevLabl}Evidence").ToString(), SuspectInquiry.GetEvidenceText(clan, rebelFaction).ToString(), 0));
+            // the support for a secret plot would tell the innocent from the guilty
+            if (!isSecret)
+                AddSupport(list, clan, rebelFaction);
+            Hint = new BasicTooltipViewModel(() => list);
+        }
 
+        private static void AddSupport(List<TooltipProperty> list, Clan clan, RebelFaction rebelFaction)
+        {
+            var explainedNumber = RebelFactionScoringModel.GetDemandScore(clan, rebelFaction);
+            list.Add(new TooltipProperty(_TCurrentScore.ToString(), $"{explainedNumber.ResultNumber:0.##}", 0, false,
+                TooltipProperty.TooltipPropertyFlags.Title));
             foreach (var (name, number) in explainedNumber.GetLines())
                 list.Add(new TooltipProperty(name, StringHelper.GetPlusPrefixed(number), 0));
 
@@ -50,7 +61,6 @@ namespace Diplomacy.ViewModel
             if (pledgeDays > 0)
                 list.Add(new TooltipProperty(new TextObject("{=FRpledgeT}Recruitment pledge remaining").ToString(),
                     new TextObject("{=FRdaysTxt}{DAYS} days").SetTextVariable("DAYS", pledgeDays).ToString(), 0));
-            Hint = new BasicTooltipViewModel(() => list);
         }
 
         [UsedImplicitly]

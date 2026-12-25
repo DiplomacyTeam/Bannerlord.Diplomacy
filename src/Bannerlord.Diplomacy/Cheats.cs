@@ -1,6 +1,8 @@
 ﻿using Diplomacy.Actions;
 using Diplomacy.CivilWar;
 using Diplomacy.CivilWar.Actions;
+using Diplomacy.CivilWar.Factions;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.DiplomaticAction;
 using Diplomacy.DiplomaticAction.NonAggressionPact;
 using Diplomacy.Extensions;
@@ -372,6 +374,64 @@ namespace Diplomacy
 
             return $"{settlement.Name} returned to {settlement.OwnerClan?.Name.ToString() ?? kingdom.Name.ToString()} of {kingdom.Name}. "
                  + $"Relation {relationGain:+#;-#;0}. Expansionism {expansionismBefore:0.#} -> {expansionismAfter:0.#}.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("start_plot", "diplomacy")]
+        [UsedImplicitly]
+        private static string StartPlot(List<string> strings)
+        {
+            if (!CampaignCheats.CheckCheatUsage(ref CampaignCheats.ErrorType))
+                return CampaignCheats.ErrorType;
+
+            if (CampaignCheats.CheckHelp(strings) || !CampaignCheats.CheckParameters(strings, 1))
+                return "Format uses 1 clan name parameter without spaces, for the clan that leads the plot: diplomacy.start_plot [Clan]";
+
+            var clan = Clan.All.FirstOrDefault(c => !c.IsEliminated && c.Name.ToString().ToLower().Replace(" ", "") == strings[0].ToLower());
+            if (clan is null)
+                return "Clan not found: " + strings[0];
+            if (clan.Kingdom is null)
+                return $"{clan.Name} is not part of a kingdom.";
+
+            var demand = CreateFactionAction.CanApply(clan, RebelDemandType.Abdication, out _) ? RebelDemandType.Abdication : RebelDemandType.Secession;
+            if (!CreateFactionAction.CanApply(clan, demand, out var reason))
+                return $"{clan.Name} cannot start a plot. {reason}";
+
+            CreateFactionAction.Apply(demand == RebelDemandType.Abdication ? new AbdicationFaction(clan) : new SecessionFaction(clan));
+            return $"{clan.Name} started a plot in {clan.Kingdom.Name}. Demand: {demand}.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("intercept_letter", "diplomacy")]
+        [UsedImplicitly]
+        private static string InterceptLetter(List<string> strings)
+        {
+            if (!CampaignCheats.CheckCheatUsage(ref CampaignCheats.ErrorType))
+                return CampaignCheats.ErrorType;
+
+            if (Clan.PlayerClan.Kingdom is not { } kingdom)
+                return "You are not part of a kingdom.";
+
+            foreach (var faction in RebelFactionManager.GetRebelFaction(kingdom).Where(SecretPlotManager.IsSecret))
+            {
+                if (SecretPlotManager.Instance!.RevealClue(faction) is not { } clue)
+                    continue;
+                SecretPlotMessages.ShowClue(faction, clue);
+                return $"Intercepted a letter. {clue.Kind}: {clue.Clan?.Name.ToString() ?? "the plot's demand"}.";
+            }
+            return "There is nothing left to learn about any secret plot in your kingdom.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("reveal_plots", "diplomacy")]
+        [UsedImplicitly]
+        private static string RevealPlots(List<string> strings)
+        {
+            if (!CampaignCheats.CheckCheatUsage(ref CampaignCheats.ErrorType))
+                return CampaignCheats.ErrorType;
+
+            var plots = RebelFactionManager.AllRebelFactions.Values.SelectMany(x => x).Where(SecretPlotManager.IsSecret).ToList();
+            plots.ForEach(f => SecretPlotManager.Instance!.Expose(f));
+            return plots.Count == 0
+                ? "There are no secret plots."
+                : string.Join("\n", plots.Select(f => $"{f.ParentKingdom.Name}: {f.Name} ({f.RebelDemandType}), {string.Join(", ", f.Clans.Select(c => c.Name.ToString()))}"));
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("toggle_debug_mode", "diplomacy")]
