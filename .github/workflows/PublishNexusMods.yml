@@ -1,0 +1,86 @@
+name: Publish on NexusMods
+
+# Publishes the file attached to a GitHub release. Runs as part of a release, or by hand for a release that didn't
+# make it to NexusMods.
+on:
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+    secrets:
+      NEXUSMODS_APIKEY:
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version of an existing GitHub release that is not on NexusMods yet, for example 1.5.8'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-on-nexusmods
+
+jobs:
+  publish-on-nexusmods:
+    name: Publish Module on NexusMods
+    runs-on: ubuntu-latest
+    environment:
+      name: NexusMods
+      url: https://www.nexusmods.com/mountandblade2bannerlord/mods/832
+    steps:
+    - name: Checkout the released version
+      uses: actions/checkout@v7
+      with:
+        ref: refs/tags/v${{ inputs.version }}
+
+    - name: Download the released file
+      env:
+        GH_TOKEN: ${{ github.token }}
+        VERSION: ${{ inputs.version }}
+      run: gh release download "v$VERSION" --pattern Bannerlord.Diplomacy.7z --output Diplomacy.7z
+
+    # NexusMods rejects file descriptions over 255 characters, so the release notes only go into the changelog.
+    - name: Read the changelog
+      id: changelog
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        # the newest version's section, which starts with its version and game versions
+        section="$(tr -d '\r' < changelog.txt | awk '/^-----/ { n++; next } n == 1')"
+        if [ "$(sed -n 's/^Version: //p' <<< "$section")" != "$VERSION" ]; then
+          echo "::error::The newest version in changelog.txt isn't $VERSION"
+          exit 1
+        fi
+        games="$(sed -n 's/^Game Versions: //p' <<< "$section")"
+        description="For $games. See the changelog for what's new."
+        if [ "${#description}" -gt 255 ]; then
+          description="See the changelog for what's new."
+        fi
+        # a random delimiter, so that no line of the changelog can end the value early
+        eof="EOF_$(openssl rand -hex 16)"
+        {
+          echo "description=$description"
+          echo "changelog<<$eof"
+          sed -e '/^Version: /d' -e '/^Game Versions: /d' -e 's/^\* //' <<< "$section"
+          echo "$eof"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Upload to NexusMods
+      uses: Nexus-Mods/upload-action@v1.0.0-beta.10
+      with:
+        api_key: ${{ secrets.NEXUSMODS_APIKEY }}
+        file_id: 1910659
+        # the ID that the NexusMods API uses for mod 832
+        mod_id: 13632226198336
+        filename: Diplomacy.7z
+        display_name: Diplomacy
+        version: ${{ inputs.version }}
+        description: ${{ steps.changelog.outputs.description }}
+        changelog: ${{ steps.changelog.outputs.changelog }}
+        category: main
+        update_mod_version: true
+        primary_mod_manager_download: true
