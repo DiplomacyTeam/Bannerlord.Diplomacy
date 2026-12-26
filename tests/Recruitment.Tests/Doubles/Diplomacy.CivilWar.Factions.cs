@@ -1,6 +1,6 @@
 namespace Diplomacy.CivilWar.Factions
 {
-    public enum RebelDemandType { Abdication, Secession }
+    public enum RebelDemandType { Abdication, Secession, ClaimThrone }
 
     public sealed class RebelFaction
     {

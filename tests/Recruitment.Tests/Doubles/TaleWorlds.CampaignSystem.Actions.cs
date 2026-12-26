@@ -6,6 +6,12 @@ namespace TaleWorlds.CampaignSystem.Actions
     {
         public static void ApplyPlayerRelation(Hero gainedRelationWith, int relation, bool affectRelatives = true, bool showQuickNotification = true)
             => gainedRelationWith.RelationWithPlayer += relation;
+
+        public static void ApplyRelationChangeBetweenHeroes(Hero hero, Hero gainedRelationWith, int relationChange, bool showQuickNotification = true)
+        {
+            hero.Relations[gainedRelationWith] = hero.Relations.GetValueOrDefault(gainedRelationWith) + relationChange;
+            gainedRelationWith.Relations[hero] = hero.Relations[gainedRelationWith];
+        }
     }
 
     public static class GiveGoldAction
@@ -49,5 +55,15 @@ namespace TaleWorlds.CampaignSystem.Actions
     public static class ChangeGovernorAction
     {
         public static void RemoveGovernorOf(Hero governor) => governor.GovernorOf = null;
+    }
+
+    public static class ChangeRulingClanAction
+    {
+        public static void Apply(Kingdom kingdom, Clan clan) => kingdom.RulingClan = clan;
+    }
+
+    public static class ChangeOwnerOfSettlementAction
+    {
+        public static void ApplyByDefault(Hero hero, Settlements.Settlement settlement) => settlement.Town!.OwnerClan = hero.Clan;
     }
 }

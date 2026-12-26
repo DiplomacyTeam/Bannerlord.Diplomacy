@@ -7,7 +7,6 @@ using System.Linq;
 
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
-using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Localization;
 
@@ -29,16 +28,14 @@ namespace Diplomacy.CivilWar.Actions
         {
             if (clan.Leader is not { IsActive: true } leader)
                 return new("{=SParrGon}Nobody knows where the head of this clan is right now.");
-            if (leader.PartyBelongedTo is { } party && (party.MapEvent is not null || party.SiegeEvent is not null)
-                || leader.CurrentSettlement is { IsUnderSiege: true })
+            if (ImprisonLordAction.IsFighting(leader))
                 return new("{=SParrBat}The head of this clan is in the middle of a battle or a siege.");
             if (GetDungeon() is null)
                 return new("{=SParrJal}You need a town or castle of your own to hold a prisoner.");
             return null;
         }
 
-        public static Settlement? GetDungeon()
-            => Clan.PlayerClan.Settlements.Where(s => s.IsFortification && !s.IsUnderSiege).OrderByDescending(s => s.IsTown).FirstOrDefault();
+        public static Settlement? GetDungeon() => ImprisonLordAction.GetDungeon(Clan.PlayerClan);
 
         public static void Apply(Clan clan, RebelFaction faction)
         {
@@ -52,7 +49,7 @@ namespace Diplomacy.CivilWar.Actions
         {
             var leadsPlot = faction.SponsorClan == clan;
             var dungeon = GetDungeon()!;
-            Imprison(clan.Leader, dungeon);
+            ImprisonLordAction.Apply(clan.Leader, dungeon);
             ChangeRelationAction.ApplyPlayerRelation(clan.Leader, SecretPlotRules.ArrestRelation);
             foreach (var friend in GetOtherClans(clan, faction).Where(c => c.Leader.IsFriend(clan.Leader)))
                 ChangeRelationAction.ApplyPlayerRelation(friend.Leader, SecretPlotRules.ArrestFriendsRelation);
@@ -66,28 +63,6 @@ namespace Diplomacy.CivilWar.Actions
                 SecretPlotManager.Instance!.Forget(faction);
             }
             SecretPlotMessages.ShowArrest(clan, dungeon, leadsPlot);
-        }
-
-        private static void Imprison(Hero hero, Settlement dungeon)
-        {
-            var party = hero.PartyBelongedTo;
-            var losesLeader = party is not null && party.LeaderHero == hero;
-            if (losesLeader && party!.Army is { } army)
-            {
-                if (army.LeaderParty == party)
-                    DisbandArmyAction.ApplyByUnknownReason(army);
-                else
-                    party.Army = null;
-            }
-
-            if (hero.GovernorOf is not null)
-                ChangeGovernorAction.RemoveGovernorOf(hero);
-
-            TakePrisonerAction.Apply(dungeon.Party, hero);
-
-            // The game leaves the party standing around without a leader otherwise.
-            if (losesLeader && party!.IsActive)
-                DisbandPartyAction.StartDisband(party);
         }
 
         private static void ProvokeRebellion(Clan clan, RebelFaction faction)

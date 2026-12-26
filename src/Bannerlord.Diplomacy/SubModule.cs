@@ -107,6 +107,7 @@ namespace Diplomacy
                 gameStarter.AddBehavior(new CivilWarBehavior());
                 gameStarter.AddBehavior(new FactionRecruitmentBehavior());
                 gameStarter.AddBehavior(new SecretPlotBehavior());
+                gameStarter.AddBehavior(new ClaimantSentenceBehavior());
                 gameStarter.AddBehavior(new UIBehavior());
 
                 var currentKingdomDecisionPermissionModel = GetGameModel<KingdomDecisionPermissionModel>(gameStarterObject);

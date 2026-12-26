@@ -1,10 +1,8 @@
 ﻿using Diplomacy.CivilWar.Actions;
-using Diplomacy.CivilWar.Plots;
 
 using System.Collections.Generic;
 
 using TaleWorlds.CampaignSystem;
-using TaleWorlds.CampaignSystem.Election;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
@@ -40,7 +38,7 @@ namespace Diplomacy.CivilWar.Factions
 
             ConsolidateKingdomsAction.Apply(this);
             RebelFactionManager.DestroyRebelFaction(this);
-            ParentKingdom.AddDecision(new KingSelectionKingdomDecision(SponsorClan, ParentKingdom.Leader?.Clan), true);
+            ElectNewRuler(ParentKingdom.Leader?.Clan);
 
             InformationManager.ShowInquiry(
                 new InquiryData(
@@ -55,30 +53,7 @@ namespace Diplomacy.CivilWar.Factions
         }
 
         public void DestroyFactionBecauseDemandSatisfied()
-        {
-            var isHidden = SecretPlotManager.IsHidden(this);
-            var knownName = SecretPlotManager.GetKnownName(this);
-
-            ConsolidateKingdomsAction.Apply(this);
-            RebelFactionManager.DestroyRebelFaction(this);
-            // it got what it wanted, so it isn't reported as a plot that fell apart
-            SecretPlotManager.Instance?.Forget(this);
-
-            // the player never heard of a hidden plot, so there is nothing to tell
-            if (isHidden)
-                return;
-
-            var strVars = new Dictionary<string, object> { { "PARENT_KINGDOM", ParentKingdom.Name }, { "REBELS", knownName } };
-            InformationManager.ShowInquiry(
-                new InquiryData(
-                    _TAbdicateTitle.ToString(),
-                    new TextObject("{=GKSaZESx}With the election of a new monarch and their objective complete, the {REBELS} of {PARENT_KINGDOM} disbands.", strVars).ToString(),
-                    true,
-                    false,
-                    GameTexts.FindText("str_ok").ToString(),
-                    null,
-                    null,
-                    null), true);
-        }
+            => DisbandBecauseDemandSatisfied(_TAbdicateTitle,
+                new TextObject("{=GKSaZESx}With the election of a new monarch and their objective complete, the {REBELS} of {PARENT_KINGDOM} disbands."));
     }
 }

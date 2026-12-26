@@ -48,11 +48,11 @@ namespace Diplomacy.CivilWar
 
             if (Instance!.RebelFactions.TryGetValue(kingdom, out var rebelFactions))
             {
-                // if we're starting a secession faction, remove this clan from other secession factions
-                if (rebelFaction.RebelDemandType == RebelDemandType.Secession)
+                // if we're starting a secession faction, remove this clan from other secession factions, and likewise for claims to the throne
+                if (rebelFaction.RebelDemandType is RebelDemandType.Secession or RebelDemandType.ClaimThrone)
                 {
-                    var otherSecessionFactions = rebelFactions.Where(x => x.RebelDemandType == RebelDemandType.Secession && x.Clans.Contains(rebelFaction.SponsorClan));
-                    foreach (var faction in otherSecessionFactions)
+                    var rivalFactions = rebelFactions.Where(x => x.RebelDemandType == rebelFaction.RebelDemandType && x.Clans.Contains(rebelFaction.SponsorClan)).ToList();
+                    foreach (var faction in rivalFactions)
                     {
                         faction.RemoveClan(rebelFaction.SponsorClan);
                     }

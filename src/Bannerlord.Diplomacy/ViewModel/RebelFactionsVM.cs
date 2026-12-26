@@ -154,8 +154,9 @@ namespace Diplomacy.ViewModel
 
             MBInformationManager.ShowMultiSelectionInquiry(new MultiSelectionInquiryData(
                 CreateFactionLabel,
-                new TextObject("{=2PglxF8k}Choose a faction demand to create a faction.{newline}Cost: {INFLUENCE_COST}{INFLUENCE_ICON}")
-                    .SetTextVariable("INFLUENCE_COST", CreateFactionInfluenceCost).ToString(),
+                new TextObject("{=2PglxF8k}Choose a faction demand to create a faction.{newline}Cost: {INFLUENCE_COST}{INFLUENCE_ICON}, or {CLAIM_COST}{INFLUENCE_ICON} to claim the throne")
+                    .SetTextVariable("INFLUENCE_COST", CreateFactionInfluenceCost)
+                    .SetTextVariable("CLAIM_COST", (int) CreateFactionAction.GetInfluenceCost(RebelDemandType.ClaimThrone)).ToString(),
                 inquiryElements,
                 true,
                 1,
@@ -190,21 +191,7 @@ namespace Diplomacy.ViewModel
             // canceled 
             if (identifier == null) return;
 
-            var rebelDemandType = (RebelDemandType) identifier;
-
-            RebelFaction rebelFaction;
-
-            switch (rebelDemandType)
-            {
-                case RebelDemandType.Secession:
-                    rebelFaction = new SecessionFaction(Clan.PlayerClan);
-                    break;
-                case RebelDemandType.Abdication:
-                    rebelFaction = new AbdicationFaction(Clan.PlayerClan);
-                    break;
-                default:
-                    throw new MBException("Should have a type of demand when creating a faction");
-            }
+            var rebelFaction = CreateFactionAction.Create(Clan.PlayerClan, (RebelDemandType) identifier);
 
             // Canceling the name leaves the faction unregistered, so nothing is created or paid for.
             FactionNameInquiry.ShowForFaction(rebelFaction.Name, name =>

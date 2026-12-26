@@ -16,14 +16,26 @@ namespace Diplomacy.CivilWar.Actions
 {
     public class CreateFactionAction
     {
-        private static float InfluenceCost => Settings.Instance!.FactionCreationInfluenceCost;
+        /// <summary>A claim to the throne has more to win than any other demand, and costs twice as much.</summary>
+        public static float GetInfluenceCost(RebelDemandType? demandType)
+            => Settings.Instance!.FactionCreationInfluenceCost * (demandType == RebelDemandType.ClaimThrone ? 2f : 1f);
+
+        /// <summary>The faction does nothing until <see cref="Apply"/> registers it.</summary>
+        public static RebelFaction Create(Clan clan, RebelDemandType demandType)
+            => demandType switch
+            {
+                RebelDemandType.Secession => new SecessionFaction(clan),
+                RebelDemandType.Abdication => new AbdicationFaction(clan),
+                RebelDemandType.ClaimThrone => new ClaimThroneFaction(clan),
+                _ => throw new MBException("Should have a type of demand when creating a faction")
+            };
 
         public static void Apply(RebelFaction rebelFaction)
         {
             var kingdom = rebelFaction.ParentKingdom;
             var clan = rebelFaction.SponsorClan;
             RebelFactionManager.RegisterRebelFaction(rebelFaction);
-            new InfluenceCost(clan, InfluenceCost).ApplyCost();
+            new InfluenceCost(clan, GetInfluenceCost(rebelFaction.RebelDemandType)).ApplyCost();
             // what is announced now doesn't become a secret when secret plots are enabled later
             if (!SecretPlotManager.IsEnabled)
                 SecretPlotManager.Instance?.Expose(rebelFaction);
@@ -48,16 +60,23 @@ namespace Diplomacy.CivilWar.Actions
             }
         }
 
+        /// <summary>
+        /// The faction a clan wants to start most out of those it can. A lord who can't afford to claim the throne may
+        /// still settle for another demand.
+        /// </summary>
+        /// <returns>The faction, which isn't registered yet, or null if the clan wants none.</returns>
+        public static RebelFaction? Choose(Clan clan)
+            => RebelFactionScoringModel.GetDemandScore(clan).OrderByDescending(x => x.Value.ResultNumber).Select(x => x.Key).FirstOrDefault(ShouldApply);
+
         public static bool ShouldApply(RebelFaction rebelFaction)
         {
             var clan = rebelFaction.SponsorClan;
-            if (!CanApply(clan, default, out _) || SecretPlotManager.IsPledgedLoyal(clan))
+            if (!CanApply(clan, rebelFaction.RebelDemandType, out _) || SecretPlotManager.IsPledgedLoyal(clan))
             {
                 return false;
             }
 
-            var score = RebelFactionScoringModel.GetDemandScore(clan, rebelFaction);
-            return score.ResultNumber >= RebelFactionScoringModel.RequiredScore && new InfluenceCost(clan, InfluenceCost).CanPayCost();
+            return RebelFactionScoringModel.GetDemandScore(clan, rebelFaction).ResultNumber >= RebelFactionScoringModel.RequiredScore;
         }
 
         public static bool CanApply(Clan clan, RebelDemandType? demandType, out TextObject? reason)
@@ -91,8 +110,8 @@ namespace Diplomacy.CivilWar.Actions
                 yield return new TextObject("{=JDk8ustS}Mercenaries cannot create factions.");
             }
 
-            // must be clan tier 4+ to start a secession faction
-            if (demandType == RebelDemandType.Secession && clan.Tier < 4)
+            // must be clan tier 4+ to start a secession faction or claim the throne
+            if (demandType is RebelDemandType.Secession or RebelDemandType.ClaimThrone && clan.Tier < 4)
             {
                 yield return new TextObject("{=iXMeCmj0}Must be Clan Tier 4 or higher.");
             }
@@ -136,7 +155,7 @@ namespace Diplomacy.CivilWar.Actions
                 }
             }
 
-            if (!new InfluenceCost(clan, InfluenceCost).CanPayCost())
+            if (!new InfluenceCost(clan, GetInfluenceCost(demandType)).CanPayCost())
             {
                 yield return new TextObject(StringConstants.NotEnoughInfluence);
             }

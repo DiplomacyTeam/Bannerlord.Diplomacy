@@ -1,4 +1,5 @@
-﻿using Diplomacy.CivilWar.Factions;
+﻿using Diplomacy.CivilWar;
+using Diplomacy.CivilWar.Factions;
 using Diplomacy.Extensions;
 using Diplomacy.PatchTools;
 
@@ -117,6 +118,10 @@ namespace Diplomacy.Patches
 
         private static bool HandleThroneAbdication(Kingdom kingdom)
         {
+            // The rebels are led by another clan from now on, so winning the war must not crown the one that stepped down.
+            if (RebelFactionManager.GetRebelFactionForRebelKingdom(kingdom) is ClaimThroneFaction claim && claim.Claimant == kingdom.RulingClan)
+                claim.Abandon();
+
             RebelFaction? enforcedFaction = null;
 
             if (kingdom.Clans.Count <= 1 && kingdom.HasRebellion())
@@ -125,15 +130,17 @@ namespace Diplomacy.Patches
                 enforcedFaction.EnforceSuccess();
             }
 
-            if (kingdom.Clans.Count > 1 && kingdom.HasRebellion() && kingdom.GetRebelFactions().FirstOrDefault() is AbdicationFaction abdicationFaction)
+            if (kingdom.Clans.Count > 1 && kingdom.HasRebellion() && kingdom.GetRebelFactions().FirstOrDefault() is { } rebelFaction && ReplacesRuler(rebelFaction))
             {
-                enforcedFaction = abdicationFaction;
-                abdicationFaction.EnforceSuccess();
+                enforcedFaction = rebelFaction;
+                rebelFaction.EnforceSuccess();
             }
 
-            // An abdication faction's success already puts the throne to a vote. The game's abdication would then
-            // hand the throne to another clan and hold a second, enforced vote.
-            return enforcedFaction is not AbdicationFaction;
+            // The success of these factions already crowns the claimant or puts the throne to a vote. The game's
+            // abdication would then hand the throne to another clan and hold a second, enforced vote.
+            return enforcedFaction is null || !ReplacesRuler(enforcedFaction);
+
+            static bool ReplacesRuler(RebelFaction faction) => faction is AbdicationFaction or ClaimThroneFaction;
         }
     }
 }

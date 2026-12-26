@@ -5,7 +5,8 @@ namespace Diplomacy.CivilWar.Factions
     public enum RebelDemandType
     {
         Secession,
-        Abdication
+        Abdication,
+        ClaimThrone
     }
 
     public static class RebelDemandStringHelper
@@ -20,6 +21,9 @@ namespace Diplomacy.CivilWar.Factions
                     break;
                 case RebelDemandType.Abdication:
                     name = new TextObject("{=wUspUo1y}Abdication").ToString();
+                    break;
+                case RebelDemandType.ClaimThrone:
+                    name = new TextObject("{=CTdemNam}Claim the Throne").ToString();
                     break;
                 default:
                     name = TextObject.GetEmpty().ToString();
@@ -42,6 +46,10 @@ namespace Diplomacy.CivilWar.Factions
                 case RebelDemandType.Abdication:
                     hint = new TextObject(
                         "{=GK1seKeJ}Force the leader of the kingdom to step down. An election will decide the new leader of the kingdom.").ToString();
+                    break;
+                case RebelDemandType.ClaimThrone:
+                    hint = new TextObject(
+                        "{=CTdemHnt}Put the leader of this faction on the throne, without an election. A defeated claimant is imprisoned, and the losing side's leader forfeits a fief unless it is their last. Only Tier 4 or higher clans may claim the throne.").ToString();
                     break;
                 default:
                     hint = TextObject.GetEmpty().ToString();

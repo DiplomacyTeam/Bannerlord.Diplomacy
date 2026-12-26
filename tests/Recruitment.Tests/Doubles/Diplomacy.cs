@@ -16,11 +16,16 @@ namespace Diplomacy
         public int MinimumPlotWarningInDays { get; set; } = 10;
         public int PlotterBuyOffCost { get; set; } = 10000;
         public int PlotterLoyaltyPledgeInDays { get; set; } = 60;
+        public int FactionCreationInfluenceCost { get; set; } = 100;
+        public int MinimumTimeSinceLastCivilWarInDays { get; set; } = 240;
+        public int FactionTendency { get; set; }
+        public float RequiredFactionStrength { get; set; } = 0.65f;
     }
 
     internal static class StringConstants
     {
         public const string NotEnoughInfluence = "Not enough influence";
         public const string NotEnoughGold = "Not enough gold";
+        public const string NotEnoughFiefs = "Not enough fiefs";
     }
 }
