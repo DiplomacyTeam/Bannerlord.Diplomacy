@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The game's stand-ins are shared, but the factions are production code here. -->
+    <Compile Include="../Recruitment.Tests/Doubles/*.cs" Exclude="../Recruitment.Tests/Doubles/Diplomacy.CivilWar*.cs" Link="Doubles/Shared/%(Filename)%(Extension)" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Factions/RebelFaction.cs" Link="Production/RebelFaction.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Factions/RebelDemandType.cs" Link="Production/RebelDemandType.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Factions/AbdicationFaction.cs" Link="Production/AbdicationFaction.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Factions/ClaimThroneFaction.cs" Link="Production/ClaimThroneFaction.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/RebelFactionManager.cs" Link="Production/RebelFactionManager.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/ClaimantSentenceManager.cs" Link="Production/ClaimantSentenceManager.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Actions/ConsolidateKingdomsAction.cs" Link="Production/ConsolidateKingdomsAction.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Actions/CreateFactionAction.cs" Link="Production/CreateFactionAction.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Actions/ForfeitFiefAction.cs" Link="Production/ForfeitFiefAction.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Actions/ImprisonLordAction.cs" Link="Production/ImprisonLordAction.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Scoring/*.cs" Link="Production/%(Filename)%(Extension)" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/Costs/InfluenceCost.cs" Link="Production/InfluenceCost.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/Costs/AbstractDiplomacyCost.cs" Link="Production/AbstractDiplomacyCost.cs" />
+    <Compile Include="../../src/Bannerlord.Diplomacy/Costs/IDiplomacyCost.cs" Link="Production/IDiplomacyCost.cs" />
+  </ItemGroup>
+</Project>

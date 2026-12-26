@@ -10,6 +10,7 @@ using Diplomacy.WarExhaustion;
 
 using JetBrains.Annotations;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -383,8 +384,8 @@ namespace Diplomacy
             if (!CampaignCheats.CheckCheatUsage(ref CampaignCheats.ErrorType))
                 return CampaignCheats.ErrorType;
 
-            if (CampaignCheats.CheckHelp(strings) || !CampaignCheats.CheckParameters(strings, 1))
-                return "Format uses 1 clan name parameter without spaces, for the clan that leads the plot: diplomacy.start_plot [Clan]";
+            if (CampaignCheats.CheckHelp(strings) || !(CampaignCheats.CheckParameters(strings, 1) || CampaignCheats.CheckParameters(strings, 2)))
+                return "Format uses a clan name without spaces, for the clan that leads the plot, and optionally a demand (Secession, Abdication or ClaimThrone): diplomacy.start_plot [Clan] [Demand]";
 
             var clan = Clan.All.FirstOrDefault(c => !c.IsEliminated && c.Name.ToString().ToLower().Replace(" ", "") == strings[0].ToLower());
             if (clan is null)
@@ -393,10 +394,12 @@ namespace Diplomacy
                 return $"{clan.Name} is not part of a kingdom.";
 
             var demand = CreateFactionAction.CanApply(clan, RebelDemandType.Abdication, out _) ? RebelDemandType.Abdication : RebelDemandType.Secession;
+            if (strings.Count > 1 && !(Enum.TryParse(strings[1], true, out demand) && Enum.IsDefined(typeof(RebelDemandType), demand)))
+                return "Demand not found: " + strings[1];
             if (!CreateFactionAction.CanApply(clan, demand, out var reason))
                 return $"{clan.Name} cannot start a plot. {reason}";
 
-            CreateFactionAction.Apply(demand == RebelDemandType.Abdication ? new AbdicationFaction(clan) : new SecessionFaction(clan));
+            CreateFactionAction.Apply(CreateFactionAction.Create(clan, demand));
             return $"{clan.Name} started a plot in {clan.Kingdom.Name}. Demand: {demand}.";
         }
 

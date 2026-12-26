@@ -335,7 +335,7 @@ namespace Diplomacy
         [SettingPropertyGroup(HeadingCivilWar)]
         public int MaximumFactionDurationInDays { get; set; } = 120;
 
-        [SettingPropertyInteger("{=6kNmdLxZ}Faction Creation Influence Cost", 0, 1000, Order = 5, RequireRestart = false, HintText = "{=EwbXg3va}The influence cost of starting a faction. Default value is 100.")]
+        [SettingPropertyInteger("{=6kNmdLxZ}Faction Creation Influence Cost", 0, 1000, Order = 5, RequireRestart = false, HintText = "{=EwbXg3va}The influence cost of starting a faction. Claiming the throne costs twice as much. Default value is 100.")]
         [SettingPropertyGroup(HeadingCivilWar)]
         public int FactionCreationInfluenceCost { get; set; } = 100;
 
@@ -347,7 +347,7 @@ namespace Diplomacy
         [SettingPropertyGroup(HeadingCivilWar)]
         public float RequiredFactionStrength { get; set; } = 0.65f;
 
-        [SettingPropertyBool("{=FRsetOn1}Enable Player Faction Recruitment", Order = 10, RequireRestart = false, HintText = "{=FRsetOn2}Lets faction leaders ask or persuade clans to support abdication and secession. Disabling stops new recruitment; existing pledges expire normally. Default value is enabled.")]
+        [SettingPropertyBool("{=FRsetOn1}Enable Player Faction Recruitment", Order = 10, RequireRestart = false, HintText = "{=FRsetOn2}Lets faction leaders ask or persuade clans to support their demand. Disabling stops new recruitment; existing pledges expire normally. Default value is enabled.")]
         [SettingPropertyGroup(HeadingCivilWar)]
         public bool EnablePlayerFactionRecruitment { get; set; } = true;
 

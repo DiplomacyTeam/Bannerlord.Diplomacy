@@ -29,6 +29,6 @@ namespace TaleWorlds.Core
 
     public static class GameTexts
     {
-        public static TaleWorlds.Localization.TextObject FindText(string id) => new(id);
+        public static TaleWorlds.Localization.TextObject FindText(string id, string? variation = null) => new(id);
     }
 }

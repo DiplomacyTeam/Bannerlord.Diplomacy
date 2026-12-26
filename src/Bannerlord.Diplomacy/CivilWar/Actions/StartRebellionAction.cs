@@ -38,9 +38,9 @@ namespace Diplomacy.CivilWar.Actions
 
             if (rebelFaction.SponsorClan.IsEliminated)
             {
+                // The faction either ends with its leader or has a new one, who decides another day whether to rebel.
                 rebelFaction.RemoveClan(rebelFaction.SponsorClan);
-                if (RebelFactionManager.GetRebelFaction(rebelFaction.ParentKingdom).Any(x => x == rebelFaction))
-                    return;
+                return;
             }
 
             var rebelKingdomName = _TRebelKingdomName.CopyTextObject()

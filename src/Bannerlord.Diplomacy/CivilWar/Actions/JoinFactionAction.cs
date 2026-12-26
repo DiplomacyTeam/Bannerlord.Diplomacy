@@ -32,6 +32,14 @@ namespace Diplomacy.CivilWar.Actions
                 .SetTextVariable("CLAN", clan.Name)
                 .SetTextVariable("FACTION", rebelFaction.Name);
 
+        /// <summary>
+        /// The faction a clan wants to join most out of those it can. A supporter of one claim to the throne can't
+        /// join a rival one, but may still join a faction with another demand.
+        /// </summary>
+        public static RebelFaction? Choose(Clan clan)
+            => RebelFactionManager.GetRebelFaction(clan.Kingdom).Where(x => !x.Clans.Contains(clan))
+                .OrderByDescending(x => RebelFactionScoringModel.GetDemandScore(clan, x).ResultNumber).FirstOrDefault(x => ShouldApply(clan, x));
+
         public static bool ShouldApply(Clan clan, RebelFaction rebelFaction)
         {
             if (!CanApply(clan, rebelFaction, out _))
@@ -153,6 +161,18 @@ namespace Diplomacy.CivilWar.Actions
                     ? GetSecretRefusal()
                     : new TextObject("{=FRsecession}This clan supports {FACTION_NAME}, a secession faction, and cannot join another faction.")
                         .SetTextVariable("FACTION_NAME", secessionFaction.Name);
+            }
+
+            // can only support one claim to the throne
+            var rivalClaim = rebelFaction.RebelDemandType != RebelDemandType.ClaimThrone
+                ? null
+                : otherFactions.FirstOrDefault(x => x.RebelDemandType == RebelDemandType.ClaimThrone && x.SponsorClan != clan && x.Clans.Contains(clan));
+            if (rivalClaim is not null)
+            {
+                yield return SecretPlotManager.IsSecret(rivalClaim)
+                    ? GetSecretRefusal()
+                    : new TextObject("{=CTrivalB}This clan supports {FACTION_NAME}, which claims the throne for another clan.")
+                        .SetTextVariable("FACTION_NAME", rivalClaim.Name);
             }
         }
 

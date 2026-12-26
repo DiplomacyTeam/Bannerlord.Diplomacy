@@ -48,6 +48,9 @@ namespace Diplomacy
             AddClassDefinition(typeof(SecretPlot), 45);
             AddClassDefinition(typeof(PlotSuspect), 46);
             AddClassDefinition(typeof(LoyaltyPledge), 47);
+            //48 is an enum
+            AddClassDefinition(typeof(ClaimThroneFaction), 49);
+            AddClassDefinition(typeof(ClaimantSentenceManager), 50);
         }
 
         private void AddWarExhaustionEventRecordDefinitions()
@@ -100,6 +103,7 @@ namespace Diplomacy
             ConstructContainerDefinition(typeof(List<SecretPlot>));
             ConstructContainerDefinition(typeof(List<PlotSuspect>));
             ConstructContainerDefinition(typeof(List<LoyaltyPledge>));
+            ConstructContainerDefinition(typeof(Dictionary<Hero, CampaignTime>));
             //WarExhaustion
             ConstructContainerDefinition(typeof(Dictionary<string, WarExhaustionRecord>));
             ConstructContainerDefinition(typeof(List<WarExhaustionEventRecord>));

@@ -14,7 +14,8 @@ namespace Diplomacy.CivilWar.Scoring
             new()
             {
                 { RebelDemandType.Secession, new SecessionDemandScore() },
-                { RebelDemandType.Abdication, new AbdicationDemandScore() }
+                { RebelDemandType.Abdication, new AbdicationDemandScore() },
+                { RebelDemandType.ClaimThrone, new ClaimThroneDemandScore() }
             };
 
         public static Dictionary<RebelFaction, ExplainedNumber> GetDemandScore(Clan clan)

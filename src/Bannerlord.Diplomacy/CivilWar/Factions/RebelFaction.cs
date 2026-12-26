@@ -10,6 +10,7 @@ using System.Linq;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.CharacterDevelopment;
+using TaleWorlds.CampaignSystem.Election;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
@@ -82,6 +83,10 @@ namespace Diplomacy.CivilWar.Factions
         public abstract float LeaderInfluenceOnFailure { get; }
         public abstract float MemberInfluenceOnFailure { get; }
 
+        /// <summary>What the loyalists get for winning, which is as much as the rebels would unless they fight for different things.</summary>
+        protected virtual float RulerInfluenceOnVictory => LeaderInfluenceOnSuccess;
+        protected virtual float LoyalistInfluenceOnVictory => MemberInfluenceOnSuccess;
+
         public TextObject DemandDescription
         {
             get
@@ -94,6 +99,11 @@ namespace Diplomacy.CivilWar.Factions
                         break;
                     case RebelDemandType.Abdication:
                         desc = new TextObject("{=8A6JPMWp}The rebels demand that {LEADER} abdicates their throne.").SetTextVariable("LEADER",
+                            ParentKingdom.Leader?.Name ?? TextObject.GetEmpty());
+                        break;
+                    case RebelDemandType.ClaimThrone:
+                        // Doesn't name the claimant, as an intercepted letter can reveal the demand before the leader is known.
+                        desc = new TextObject("{=CTdemand}The rebels demand that {LEADER} gives up the throne to their own leader.").SetTextVariable("LEADER",
                             ParentKingdom.Leader?.Name ?? TextObject.GetEmpty());
                         break;
                     default:
@@ -139,7 +149,7 @@ namespace Diplomacy.CivilWar.Factions
                 _participatingClans.Add(clan);
         }
 
-        public void RemoveClan(Clan clan)
+        public virtual void RemoveClan(Clan clan)
         {
             if (_participatingClans.Contains(clan))
             {
@@ -165,6 +175,15 @@ namespace Diplomacy.CivilWar.Factions
 
         protected abstract void ApplyDemand();
 
+        /// <summary>Puts the throne of the parent kingdom to a vote that the deposed clan can't win.</summary>
+        protected void ElectNewRuler(Clan? deposedClan)
+        {
+            // The game holds an election in the kingdom of the clan that proposes it, and the rebels' leader may have
+            // left for another one during the war.
+            var proposer = Clans.Prepend(SponsorClan).FirstOrDefault(c => !c.IsEliminated && c.Kingdom == ParentKingdom) ?? ParentKingdom.RulingClan;
+            ParentKingdom.AddDecision(new KingSelectionKingdomDecision(proposer, deposedClan), true);
+        }
+
         public virtual void EnforceFailure()
         {
             ApplyInfluenceAndReputationChanges(false);
@@ -172,13 +191,44 @@ namespace Diplomacy.CivilWar.Factions
             ConsolidateKingdomsAction.Apply(this);
             RebelFactionManager.DestroyRebelFaction(this);
 
+            var outcome = new List<TextObject>
+            {
+                new TextObject("{=BVNGIAMM}{PARENT_KINGDOM} has crushed the rebellion ravaging their kingdom. {PLAYER_PARTICIPATION}")
+                    .SetTextVariable("PARENT_KINGDOM", ParentKingdom.Name)
+                    .SetTextVariable("PLAYER_PARTICIPATION", GetPlayerParticipationText(false))
+            };
+            outcome.AddRange(PunishDefeat());
+            ShowInquiry(new TextObject("{=0WVHMfN8}A Rebellion Crumbles"), outcome);
+        }
+
+        /// <summary>Applies what a defeat costs beyond influence, once the rebels are back in their kingdom.</summary>
+        /// <returns>What happened, to tell the player.</returns>
+        protected virtual List<TextObject> PunishDefeat() => new();
+
+        /// <summary>For a faction that got what it wanted without having to win a war for it.</summary>
+        protected void DisbandBecauseDemandSatisfied(TextObject title, TextObject text)
+        {
+            var isHidden = SecretPlotManager.IsHidden(this);
+            var knownName = SecretPlotManager.GetKnownName(this);
+
+            ConsolidateKingdomsAction.Apply(this);
+            RebelFactionManager.DestroyRebelFaction(this);
+            // it got what it wanted, so it isn't reported as a plot that fell apart
+            SecretPlotManager.Instance?.Forget(this);
+
+            // the player never heard of a hidden plot, so there is nothing to tell
+            if (isHidden)
+                return;
+
+            ShowInquiry(title, new[] { text.SetTextVariable("PARENT_KINGDOM", ParentKingdom.Name).SetTextVariable("REBELS", knownName) });
+        }
+
+        protected static void ShowInquiry(TextObject title, IEnumerable<TextObject> sentences)
+        {
             InformationManager.ShowInquiry(
                 new InquiryData(
-                    new TextObject("{=0WVHMfN8}A Rebellion Crumbles").ToString(),
-                    new TextObject("{=BVNGIAMM}{PARENT_KINGDOM} has crushed the rebellion ravaging their kingdom. {PLAYER_PARTICIPATION}")
-                        .SetTextVariable("PARENT_KINGDOM", ParentKingdom.Name)
-                        .SetTextVariable("PLAYER_PARTICIPATION", GetPlayerParticipationText(false))
-                        .ToString(),
+                    title.ToString(),
+                    string.Join(" ", sentences.Select(s => s.ToString().Trim()).Where(s => s.Length > 0)),
                     true,
                     false,
                     GameTexts.FindText("str_ok").ToString(),
@@ -237,8 +287,8 @@ namespace Diplomacy.CivilWar.Factions
         {
             foreach (var clan in ParentKingdom.Clans)
                 clan.Influence = clan == ParentKingdom.RulingClan
-                    ? MBMath.ClampFloat(clan.Influence + (success ? LeaderInfluenceOnFailure : LeaderInfluenceOnSuccess), 0f, float.MaxValue)
-                    : MBMath.ClampFloat(clan.Influence + (success ? MemberInfluenceOnFailure : MemberInfluenceOnSuccess), 0f, float.MaxValue);
+                    ? MBMath.ClampFloat(clan.Influence + (success ? LeaderInfluenceOnFailure : RulerInfluenceOnVictory), 0f, float.MaxValue)
+                    : MBMath.ClampFloat(clan.Influence + (success ? MemberInfluenceOnFailure : LoyalistInfluenceOnVictory), 0f, float.MaxValue);
 
             foreach (var clan in Clans)
                 clan.Influence = clan == SponsorClan
@@ -252,13 +302,16 @@ namespace Diplomacy.CivilWar.Factions
             ApplyDemand();
         }
 
+        protected virtual TextObject LeaderSuccessText
+            => new TextObject("{=BPcKHP0D}As leader of the rebellion, you gained {INFLUENCE} influence.").SetTextVariable("INFLUENCE",
+                Math.Abs(LeaderInfluenceOnSuccess));
+
         protected TextObject GetPlayerParticipationText(bool success)
         {
             TextObject text;
             if (SponsorClan == Clan.PlayerClan)
                 text = success
-                    ? new TextObject("{=BPcKHP0D}As leader of the rebellion, you gained {INFLUENCE} influence.").SetTextVariable("INFLUENCE",
-                        Math.Abs(LeaderInfluenceOnSuccess))
+                    ? LeaderSuccessText
                     : new TextObject("{=UoMvwnTb}As leader of the rebellion, you lost {INFLUENCE} influence.").SetTextVariable("INFLUENCE",
                         Math.Abs(LeaderInfluenceOnFailure));
             else if (Clans.Contains(Clan.PlayerClan))
@@ -272,13 +325,13 @@ namespace Diplomacy.CivilWar.Factions
                     ? new TextObject("{=SNLviWvc}As leader of the loyalists, you lost {INFLUENCE} influence.").SetTextVariable("INFLUENCE",
                         Math.Abs(LeaderInfluenceOnFailure))
                     : new TextObject("{=2I1X5fAC}As leader of the loyalists, you gained {INFLUENCE} influence.").SetTextVariable("INFLUENCE",
-                        Math.Abs(LeaderInfluenceOnSuccess));
+                        Math.Abs(RulerInfluenceOnVictory));
             else if (ParentKingdom.Clans.Contains(Clan.PlayerClan))
                 text = success
                     ? new TextObject("{=4FfA8RL4}As a member of the loyalists, you lost {INFLUENCE} influence.").SetTextVariable("INFLUENCE",
                         Math.Abs(MemberInfluenceOnFailure))
                     : new TextObject("{=uUu7DEDU}As a member of the loyalists, you gained {INFLUENCE} influence.").SetTextVariable("INFLUENCE",
-                        Math.Abs(MemberInfluenceOnSuccess));
+                        Math.Abs(LoyalistInfluenceOnVictory));
             else
                 text = TextObject.GetEmpty();
             return text;
