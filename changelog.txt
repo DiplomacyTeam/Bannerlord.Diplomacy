@@ -8,9 +8,13 @@ Game Versions: v1.4.0, v1.4.1, v1.4.2, v1.4.3, v1.4.4, v1.4.5, v1.4.6, v1.4.7, v
 * Claiming the throne has its own costs and payoffs. It takes twice the influence of other demands. The crown is the claimant's only reward, but their supporters gain 200 influence and better relations with the new ruler. The losing side's leader loses 500 influence and forfeits a fief, unless it is their last, and the kingdom votes on who gets it. A defeated claimant is also imprisoned, which holds the player for 7 days.
 * Claims to the throne work in existing campaigns. A campaign saved with one can't be loaded in older versions of the mod.
 * Added an Italian translation and the missing French and Korean translations. Thanks to everyone translating on Crowdin! (#350)
+* Fixed a crash on the campaign map when a clan considered defecting to a kingdom without fiefs.
+* Fixed crashes when talking to clans left behind in a kingdom that a civil war had destroyed, or when staying in their towns. Older saves release these clans when loaded.
+* Fixed a freeze or crash when a messenger arrived and the conversation started.
+* Fixed minor clans hired by rebels becoming vassals at the end of a civil war, which let the kingdom vote them fiefs. Clans selling a fief to reduce corruption no longer sell to minor clans either.
 * Fixed the Korean and Spanish translations never being loaded, which left the mod in English.
 * Fixed many Polish messages showing the text of a different message.
-* Fixed the mod turning off the game's own grammar rules in English, German, Polish and Spanish.
+* Fixed the mod turning off the game's own grammar rules in English, German, Polish, Russian and Spanish.
 * Fixed the War Strategy menu on the Kingdom screen opening behind the screen with UIExtenderEx v3, which made it impossible to change the strategy.
 * Fixed the election after a successful abdication war being held in the wrong kingdom if the leader of the rebels had left for another one during the war.
 ---------------------------------------------------------------------------------------------------
