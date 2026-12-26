@@ -12,7 +12,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <!-- The game's stand-ins are shared, but the factions are production code here. -->
+    <!-- The game's stand-ins are shared, but the factions are production code here. Doubles adds what only civil wars need. -->
     <Compile Include="../Recruitment.Tests/Doubles/*.cs" Exclude="../Recruitment.Tests/Doubles/Diplomacy.CivilWar*.cs" Link="Doubles/Shared/%(Filename)%(Extension)" />
     <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Factions/RebelFaction.cs" Link="Production/RebelFaction.cs" />
     <Compile Include="../../src/Bannerlord.Diplomacy/CivilWar/Factions/RebelDemandType.cs" Link="Production/RebelDemandType.cs" />

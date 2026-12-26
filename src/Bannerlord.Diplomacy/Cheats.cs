@@ -387,14 +387,14 @@ namespace Diplomacy
             if (CampaignCheats.CheckHelp(strings) || !(CampaignCheats.CheckParameters(strings, 1) || CampaignCheats.CheckParameters(strings, 2)))
                 return "Format uses a clan name without spaces, for the clan that leads the plot, and optionally a demand (Secession, Abdication or ClaimThrone): diplomacy.start_plot [Clan] [Demand]";
 
-            var clan = Clan.All.FirstOrDefault(c => !c.IsEliminated && c.Name.ToString().ToLower().Replace(" ", "") == strings[0].ToLower());
+            var clan = FindClan(strings[0]);
             if (clan is null)
                 return "Clan not found: " + strings[0];
             if (clan.Kingdom is null)
                 return $"{clan.Name} is not part of a kingdom.";
 
-            var demand = CreateFactionAction.CanApply(clan, RebelDemandType.Abdication, out _) ? RebelDemandType.Abdication : RebelDemandType.Secession;
-            if (strings.Count > 1 && !(Enum.TryParse(strings[1], true, out demand) && Enum.IsDefined(typeof(RebelDemandType), demand)))
+            var demand = GetDefaultDemand(clan);
+            if (strings.Count > 1 && !TryParseDemand(strings[1], out demand))
                 return "Demand not found: " + strings[1];
             if (!CreateFactionAction.CanApply(clan, demand, out var reason))
                 return $"{clan.Name} cannot start a plot. {reason}";
@@ -402,6 +402,15 @@ namespace Diplomacy
             CreateFactionAction.Apply(CreateFactionAction.Create(clan, demand));
             return $"{clan.Name} started a plot in {clan.Kingdom.Name}. Demand: {demand}.";
         }
+
+        private static Clan? FindClan(string id) =>
+            Clan.All.FirstOrDefault(c => !c.IsEliminated && c.Name.ToString().ToLower().Replace(" ", "") == id.ToLower());
+
+        private static RebelDemandType GetDefaultDemand(Clan clan) =>
+            CreateFactionAction.CanApply(clan, RebelDemandType.Abdication, out _) ? RebelDemandType.Abdication : RebelDemandType.Secession;
+
+        private static bool TryParseDemand(string name, out RebelDemandType demand) =>
+            Enum.TryParse(name, true, out demand) && Enum.IsDefined(typeof(RebelDemandType), demand);
 
         [CommandLineFunctionality.CommandLineArgumentFunction("intercept_letter", "diplomacy")]
         [UsedImplicitly]

@@ -11,7 +11,7 @@ namespace Diplomacy.CivilWar.Actions
     internal static class ImprisonLordAction
     {
         public static bool IsFighting(Hero hero)
-            => hero.PartyBelongedTo is { } party && (party.MapEvent is not null || party.SiegeEvent is not null)
+            => (hero.PartyBelongedTo is { } party && (party.MapEvent is not null || party.SiegeEvent is not null))
                || hero.CurrentSettlement is { IsUnderSiege: true };
 
         public static Settlement? GetDungeon(Clan jailer)

@@ -141,10 +141,7 @@ namespace Diplomacy.CivilWar.Actions
             var sponsoredFaction = otherFactions.FirstOrDefault(x => x.SponsorClan == clan);
             if (sponsoredFaction is not null)
             {
-                yield return SecretPlotManager.IsSecret(sponsoredFaction)
-                    ? GetSecretRefusal()
-                    : new TextObject("{=FRleadsOther}This clan leads {FACTION_NAME} and cannot join another faction.")
-                        .SetTextVariable("FACTION_NAME", sponsoredFaction.Name);
+                yield return GetRefusal(sponsoredFaction, new("{=FRleadsOther}This clan leads {FACTION_NAME} and cannot join another faction."));
             }
 
             // can't join a faction you're already a member of
@@ -157,26 +154,23 @@ namespace Diplomacy.CivilWar.Actions
             var secessionFaction = otherFactions.FirstOrDefault(x => x.RebelDemandType == RebelDemandType.Secession && x.Clans.Contains(clan));
             if (secessionFaction is not null)
             {
-                yield return SecretPlotManager.IsSecret(secessionFaction)
-                    ? GetSecretRefusal()
-                    : new TextObject("{=FRsecession}This clan supports {FACTION_NAME}, a secession faction, and cannot join another faction.")
-                        .SetTextVariable("FACTION_NAME", secessionFaction.Name);
+                yield return GetRefusal(secessionFaction, new("{=FRsecession}This clan supports {FACTION_NAME}, a secession faction, and cannot join another faction."));
             }
 
             // can only support one claim to the throne
-            var rivalClaim = rebelFaction.RebelDemandType != RebelDemandType.ClaimThrone
-                ? null
-                : otherFactions.FirstOrDefault(x => x.RebelDemandType == RebelDemandType.ClaimThrone && x.SponsorClan != clan && x.Clans.Contains(clan));
-            if (rivalClaim is not null)
+            if (rebelFaction.RebelDemandType == RebelDemandType.ClaimThrone && FindSupportedClaim(clan, otherFactions) is { } rivalClaim)
             {
-                yield return SecretPlotManager.IsSecret(rivalClaim)
-                    ? GetSecretRefusal()
-                    : new TextObject("{=CTrivalB}This clan supports {FACTION_NAME}, which claims the throne for another clan.")
-                        .SetTextVariable("FACTION_NAME", rivalClaim.Name);
+                yield return GetRefusal(rivalClaim, new("{=CTrivalB}This clan supports {FACTION_NAME}, which claims the throne for another clan."));
             }
         }
 
-        private static TextObject GetSecretRefusal()
-            => new("{=SPnoJoin}This clan refuses to join any faction, and will not say why.");
+        private static RebelFaction? FindSupportedClaim(Clan clan, IEnumerable<RebelFaction> factions)
+            => factions.FirstOrDefault(x => x.RebelDemandType == RebelDemandType.ClaimThrone && x.SponsorClan != clan && x.Clans.Contains(clan));
+
+        /// <summary>The reason a clan's other faction keeps it from joining, which doesn't give away a secret one.</summary>
+        private static TextObject GetRefusal(RebelFaction otherFaction, TextObject reason)
+            => SecretPlotManager.IsSecret(otherFaction)
+                ? new("{=SPnoJoin}This clan refuses to join any faction, and will not say why.")
+                : reason.SetTextVariable("FACTION_NAME", otherFaction.Name);
     }
 }
