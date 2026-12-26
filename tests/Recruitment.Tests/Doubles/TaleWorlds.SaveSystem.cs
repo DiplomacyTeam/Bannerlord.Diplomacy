@@ -5,4 +5,10 @@ namespace TaleWorlds.SaveSystem
     {
         public SaveableFieldAttribute(int id) { }
     }
+
+    [AttributeUsage(AttributeTargets.Property)]
+    public sealed class SaveablePropertyAttribute : Attribute
+    {
+        public SaveablePropertyAttribute(int id) { }
+    }
 }

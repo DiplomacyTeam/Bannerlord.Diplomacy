@@ -214,16 +214,24 @@ namespace Diplomacy.CampaignBehaviors
 
         private static PersuasionOptionArgs[] CreateArguments(Hero leader, RebelDemandType demand)
         {
-            var abdication = demand == RebelDemandType.Abdication;
-            var firstTrait = abdication ? DefaultTraits.Honor : DefaultTraits.Calculating;
-            var secondTrait = abdication ? DefaultTraits.Generosity : DefaultTraits.Valor;
-            var firstLine = abdication
-                ? new TextObject("{=FRabdHon}Our kingdom deserves a ruler who honors its clans. Help us choose better leadership.")
-                : new TextObject("{=FRsecCal}Our clans can prosper as an independent kingdom. We should decide our own future.");
-            var secondLine = abdication
-                ? new TextObject("{=FRabdGen}Your clan's service deserves a fairer share of land and influence. Stand with us.")
-                : new TextObject("{=FRsecVal}Together our clans can defend a realm of our own. Let us stand together.");
-            return new[] { CreateArgument(leader, firstTrait, firstLine), CreateArgument(leader, secondTrait, secondLine) };
+            return demand switch
+            {
+                RebelDemandType.Abdication => new[]
+                {
+                    CreateArgument(leader, DefaultTraits.Honor, new TextObject("{=FRabdHon}Our kingdom deserves a ruler who honors its clans. Help us choose better leadership.")),
+                    CreateArgument(leader, DefaultTraits.Generosity, new TextObject("{=FRabdGen}Your clan's service deserves a fairer share of land and influence. Stand with us."))
+                },
+                RebelDemandType.ClaimThrone => new[]
+                {
+                    CreateArgument(leader, DefaultTraits.Calculating, new TextObject("{=CTargCal}When I am crowned, I will remember who stood with me, and who did not.")),
+                    CreateArgument(leader, DefaultTraits.Valor, new TextObject("{=CTargVal}A throne belongs to whoever has the courage to take it. Fight at my side."))
+                },
+                _ => new[]
+                {
+                    CreateArgument(leader, DefaultTraits.Calculating, new TextObject("{=FRsecCal}Our clans can prosper as an independent kingdom. We should decide our own future.")),
+                    CreateArgument(leader, DefaultTraits.Valor, new TextObject("{=FRsecVal}Together our clans can defend a realm of our own. Let us stand together."))
+                }
+            };
         }
 
         private static PersuasionOptionArgs CreateArgument(Hero leader, TraitObject trait, TextObject line)

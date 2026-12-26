@@ -1,5 +1,6 @@
 ﻿using Diplomacy.CivilWar;
 using Diplomacy.CivilWar.Factions;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.DiplomaticAction;
 using Diplomacy.Messengers;
 using Diplomacy.WarExhaustion;
@@ -43,6 +44,13 @@ namespace Diplomacy
             AddClassDefinition(typeof(FiefOwnershipRecord), 41);
             AddClassDefinition(typeof(FactionRecruitmentManager), 42);
             AddClassDefinition(typeof(FactionRecruitmentRecord), 43);
+            AddClassDefinition(typeof(SecretPlotManager), 44);
+            AddClassDefinition(typeof(SecretPlot), 45);
+            AddClassDefinition(typeof(PlotSuspect), 46);
+            AddClassDefinition(typeof(LoyaltyPledge), 47);
+            //48 is an enum
+            AddClassDefinition(typeof(ClaimThroneFaction), 49);
+            AddClassDefinition(typeof(ClaimantSentenceManager), 50);
         }
 
         private void AddWarExhaustionEventRecordDefinitions()
@@ -75,6 +83,7 @@ namespace Diplomacy
             AddEnumDefinition(typeof(WarExhaustionType), 15);
             AddEnumDefinition(typeof(VictoriousFactionType), 16);
             AddEnumDefinition(typeof(ActiveQuestState), 17);
+            AddEnumDefinition(typeof(EvidenceLevel), 48);
         }
 
         protected override void DefineContainerDefinitions()
@@ -91,6 +100,10 @@ namespace Diplomacy
             ConstructContainerDefinition(typeof(Dictionary<Kingdom, List<RebelFaction>>));
             ConstructContainerDefinition(typeof(Dictionary<Town, Clan>));
             ConstructContainerDefinition(typeof(List<FactionRecruitmentRecord>));
+            ConstructContainerDefinition(typeof(List<SecretPlot>));
+            ConstructContainerDefinition(typeof(List<PlotSuspect>));
+            ConstructContainerDefinition(typeof(List<LoyaltyPledge>));
+            ConstructContainerDefinition(typeof(Dictionary<Hero, CampaignTime>));
             //WarExhaustion
             ConstructContainerDefinition(typeof(Dictionary<string, WarExhaustionRecord>));
             ConstructContainerDefinition(typeof(List<WarExhaustionEventRecord>));

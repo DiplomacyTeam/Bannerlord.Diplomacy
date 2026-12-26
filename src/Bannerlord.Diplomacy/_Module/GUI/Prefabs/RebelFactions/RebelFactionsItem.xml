@@ -39,7 +39,7 @@
                 <TextWidget Brush="Kingdom.PolicyDescription.Text" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" VerticalAlignment="Center" IsEnabled="true" Text="@FactionName" />
                 <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginBottom="10">
                   <Children>
-                    <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginLeft="20" MarginRight="20" VerticalAlignment="Center" LayoutImp.LayoutMethod="VerticalTopToBottom">
+                    <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginLeft="20" MarginRight="20" VerticalAlignment="Center" LayoutImp.LayoutMethod="VerticalTopToBottom" IsVisible="@IsLeaderKnown">
                       <Children>
                         <TextWidget Brush="Encyclopedia.SubPage.Info.Text" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" IsEnabled="true" Text="@LeaderText"/>
                         <RebelFactionParticipant Parameter.ShowName="true" DataSource="{SponsorClan}" HorizontalAlignment="Center"/>
@@ -108,7 +108,7 @@
                   </Children>
                 </ListPanel>
 
-                <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" IsVisible="@ShouldShowBalanceOfPower">
+                <ListPanel WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Center" IsVisible="@ShouldShowMembership">
                   <Children>
                     <Widget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" >
                       <Children>
@@ -136,6 +136,11 @@
                     <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Button.Width" SuggestedHeight="!Button.Height" VerticalAlignment="Center" Brush="Popup.Done.Button" Command.Click="OnRecruitSupport" IsVisible="@ShouldShowRecruitSupport" UpdateChildrenStates="true">
                       <Children>
                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Kingdom.GeneralButtons.Text" Text="@RecruitSupportLabel"/>
+                      </Children>
+                    </ButtonWidget>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Button.Width" SuggestedHeight="!Button.Height" VerticalAlignment="Center" Brush="Popup.Done.Button" Command.Click="OnDealWithSuspects" IsVisible="@ShouldShowSuspectActions" UpdateChildrenStates="true">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Kingdom.GeneralButtons.Text" Text="@SuspectActionsLabel"/>
                       </Children>
                     </ButtonWidget>
                     <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="!Button.Width" SuggestedHeight="!Button.Height" VerticalAlignment="Center" Brush="Popup.Cancel.Button" Command.Click="OnRename" IsVisible="@ShouldShowRename" UpdateChildrenStates="true">

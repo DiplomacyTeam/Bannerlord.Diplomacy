@@ -1,6 +1,8 @@
 ﻿using Diplomacy.Actions;
 using Diplomacy.CivilWar;
 using Diplomacy.CivilWar.Actions;
+using Diplomacy.CivilWar.Factions;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.DiplomaticAction;
 using Diplomacy.DiplomaticAction.NonAggressionPact;
 using Diplomacy.Extensions;
@@ -8,6 +10,7 @@ using Diplomacy.WarExhaustion;
 
 using JetBrains.Annotations;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -372,6 +375,75 @@ namespace Diplomacy
 
             return $"{settlement.Name} returned to {settlement.OwnerClan?.Name.ToString() ?? kingdom.Name.ToString()} of {kingdom.Name}. "
                  + $"Relation {relationGain:+#;-#;0}. Expansionism {expansionismBefore:0.#} -> {expansionismAfter:0.#}.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("start_plot", "diplomacy")]
+        [UsedImplicitly]
+        private static string StartPlot(List<string> strings)
+        {
+            if (!CampaignCheats.CheckCheatUsage(ref CampaignCheats.ErrorType))
+                return CampaignCheats.ErrorType;
+
+            if (CampaignCheats.CheckHelp(strings) || !(CampaignCheats.CheckParameters(strings, 1) || CampaignCheats.CheckParameters(strings, 2)))
+                return "Format uses a clan name without spaces, for the clan that leads the plot, and optionally a demand (Secession, Abdication or ClaimThrone): diplomacy.start_plot [Clan] [Demand]";
+
+            var clan = FindClan(strings[0]);
+            if (clan is null)
+                return "Clan not found: " + strings[0];
+            if (clan.Kingdom is null)
+                return $"{clan.Name} is not part of a kingdom.";
+
+            var demand = GetDefaultDemand(clan);
+            if (strings.Count > 1 && !TryParseDemand(strings[1], out demand))
+                return "Demand not found: " + strings[1];
+            if (!CreateFactionAction.CanApply(clan, demand, out var reason))
+                return $"{clan.Name} cannot start a plot. {reason}";
+
+            CreateFactionAction.Apply(CreateFactionAction.Create(clan, demand));
+            return $"{clan.Name} started a plot in {clan.Kingdom.Name}. Demand: {demand}.";
+        }
+
+        private static Clan? FindClan(string id) =>
+            Clan.All.FirstOrDefault(c => !c.IsEliminated && c.Name.ToString().ToLower().Replace(" ", "") == id.ToLower());
+
+        private static RebelDemandType GetDefaultDemand(Clan clan) =>
+            CreateFactionAction.CanApply(clan, RebelDemandType.Abdication, out _) ? RebelDemandType.Abdication : RebelDemandType.Secession;
+
+        private static bool TryParseDemand(string name, out RebelDemandType demand) =>
+            Enum.TryParse(name, true, out demand) && Enum.IsDefined(typeof(RebelDemandType), demand);
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("intercept_letter", "diplomacy")]
+        [UsedImplicitly]
+        private static string InterceptLetter(List<string> strings)
+        {
+            if (!CampaignCheats.CheckCheatUsage(ref CampaignCheats.ErrorType))
+                return CampaignCheats.ErrorType;
+
+            if (Clan.PlayerClan.Kingdom is not { } kingdom)
+                return "You are not part of a kingdom.";
+
+            foreach (var faction in RebelFactionManager.GetRebelFaction(kingdom).Where(SecretPlotManager.IsSecret))
+            {
+                if (SecretPlotManager.Instance!.RevealClue(faction) is not { } clue)
+                    continue;
+                SecretPlotMessages.ShowClue(faction, clue);
+                return $"Intercepted a letter. {clue.Kind}: {clue.Clan?.Name.ToString() ?? "the plot's demand"}.";
+            }
+            return "There is nothing left to learn about any secret plot in your kingdom.";
+        }
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("reveal_plots", "diplomacy")]
+        [UsedImplicitly]
+        private static string RevealPlots(List<string> strings)
+        {
+            if (!CampaignCheats.CheckCheatUsage(ref CampaignCheats.ErrorType))
+                return CampaignCheats.ErrorType;
+
+            var plots = RebelFactionManager.AllRebelFactions.Values.SelectMany(x => x).Where(SecretPlotManager.IsSecret).ToList();
+            plots.ForEach(f => SecretPlotManager.Instance!.Expose(f));
+            return plots.Count == 0
+                ? "There are no secret plots."
+                : string.Join("\n", plots.Select(f => $"{f.ParentKingdom.Name}: {f.Name} ({f.RebelDemandType}), {string.Join(", ", f.Clans.Select(c => c.Name.ToString()))}"));
         }
 
         [CommandLineFunctionality.CommandLineArgumentFunction("toggle_debug_mode", "diplomacy")]

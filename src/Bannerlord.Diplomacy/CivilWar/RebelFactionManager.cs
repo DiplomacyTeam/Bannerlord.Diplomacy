@@ -48,11 +48,11 @@ namespace Diplomacy.CivilWar
 
             if (Instance!.RebelFactions.TryGetValue(kingdom, out var rebelFactions))
             {
-                // if we're starting a secession faction, remove this clan from other secession factions
-                if (rebelFaction.RebelDemandType == RebelDemandType.Secession)
+                // if we're starting a secession faction, remove this clan from other secession factions, and likewise for claims to the throne
+                if (rebelFaction.RebelDemandType is RebelDemandType.Secession or RebelDemandType.ClaimThrone)
                 {
-                    var otherSecessionFactions = rebelFactions.Where(x => x.RebelDemandType == RebelDemandType.Secession && x.Clans.Contains(rebelFaction.SponsorClan));
-                    foreach (var faction in otherSecessionFactions)
+                    var rivalFactions = rebelFactions.Where(x => x.RebelDemandType == rebelFaction.RebelDemandType && x.Clans.Contains(rebelFaction.SponsorClan)).ToList();
+                    foreach (var faction in rivalFactions)
                     {
                         faction.RemoveClan(rebelFaction.SponsorClan);
                     }
@@ -157,6 +157,14 @@ namespace Diplomacy.CivilWar
                     ConsolidateKingdomsAction.Apply(kingdom, parentKingdom);
                     DeadRebelKingdoms.Add(kingdom);
                 }
+            }
+            //Free clans stuck in a destroyed kingdom. Before 1.5.7 a rebellion without fiefs lost its kingdom as it
+            //started, and its other clans still joined it. The game leaves a destroyed kingdom without a ruler and
+            //expects no living clan in it, so its lord dialogues fail on the missing leader.
+            var strandedClans = Clan.All.Where(clan => !clan.IsEliminated && clan.Kingdom is { IsEliminated: true }).ToList();
+            foreach (var clan in strandedClans)
+            {
+                ChangeKingdomAction.ApplyByLeaveByKingdomDestruction(clan, showNotification: false);
             }
         }
 

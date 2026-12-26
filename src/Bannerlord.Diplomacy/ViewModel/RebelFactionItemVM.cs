@@ -1,6 +1,7 @@
 ﻿using Diplomacy.CivilWar;
 using Diplomacy.CivilWar.Actions;
 using Diplomacy.CivilWar.Factions;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.CivilWar.Scoring;
 using Diplomacy.Extensions;
 
@@ -37,6 +38,7 @@ namespace Diplomacy.ViewModel
         private bool _shouldShowStartRebellion;
         private bool _shouldShowRecruitSupport;
         private bool _shouldShowRename;
+        private bool _shouldShowSuspectActions;
         private RebelFactionParticipantVM _sponsorClan = null!;
 
         public RebelFaction RebelFaction { get; }
@@ -80,6 +82,12 @@ namespace Diplomacy.ViewModel
         public string RenameLabel => new TextObject("{=FNrenBtn}Rename Faction").ToString();
 
         [DataSourceProperty]
+        public bool ShouldShowSuspectActions { get => _shouldShowSuspectActions; set => SetField(ref _shouldShowSuspectActions, value, nameof(ShouldShowSuspectActions)); }
+
+        [DataSourceProperty]
+        public string SuspectActionsLabel => SuspectInquiry.Title.ToString();
+
+        [DataSourceProperty]
         public string ParticipantsText { get; set; }
 
         [DataSourceProperty]
@@ -108,6 +116,12 @@ namespace Diplomacy.ViewModel
         public bool ShouldShowBalanceOfPower { get; private set; }
 
         [DataSourceProperty]
+        public bool ShouldShowMembership { get; private set; }
+
+        [DataSourceProperty]
+        public bool IsLeaderKnown { get; private set; }
+
+        [DataSourceProperty]
         public string Demand { get; set; }
 
         [DataSourceProperty]
@@ -125,16 +139,20 @@ namespace Diplomacy.ViewModel
             _onComplete = onComplete;
 
             _participatingClans = new MBBindingList<RebelFactionParticipantVM>();
-            StartDate = new TextObject("{=Ysrttgis}Start Date: {CAMPAIGN_TIME}").SetTextVariable("CAMPAIGN_TIME", RebelFaction.DateStarted.ToString())
-                .ToString();
-            Demand = new TextObject("{=o3w3jNzZ}Demand: {DEMAND_NAME}").SetTextVariable("DEMAND_NAME", RebelFaction.RebelDemandType.GetName())
+            var isSecret = SecretPlotManager.IsSecret(RebelFaction);
+            StartDate = isSecret && SecretPlotManager.Instance!.GetPlot(RebelFaction) is { } plot
+                ? new TextObject("{=SPdiscov}First Heard Of: {CAMPAIGN_TIME}").SetTextVariable("CAMPAIGN_TIME", plot.DiscoveredOn.ToString()).ToString()
+                : new TextObject("{=Ysrttgis}Start Date: {CAMPAIGN_TIME}").SetTextVariable("CAMPAIGN_TIME", RebelFaction.DateStarted.ToString()).ToString();
+            Demand = new TextObject("{=o3w3jNzZ}Demand: {DEMAND_NAME}").SetTextVariable("DEMAND_NAME", SecretPlotManager.IsDemandKnown(RebelFaction)
+                    ? RebelFaction.RebelDemandType.GetName()
+                    : new TextObject("{=SPunkDem}Unknown").ToString())
                 .ToString();
             Status = new TextObject("{=hbPiVQVK}Status: {STATUS}").SetTextVariable("STATUS", RebelFaction.StatusText).ToString();
             JoinLabel = _TJoinLabel.ToString();
             LeaveLabel = _TLeaveLabel.ToString();
             BOPLabel = _TBOPLabel.ToString();
             StartRebellionLabel = _TStartRebellionLabel.ToString();
-            ParticipantsText = _TParticipantsText.ToString();
+            ParticipantsText = (isSecret ? new TextObject("{=SPsuspcs}Suspects") : _TParticipantsText).ToString();
             LeaderText = GameTexts.FindText("str_leader").ToString();
             FactionText = GameTexts.FindText("str_faction").ToString();
             KingdomText = GameTexts.FindText("str_kingdom").ToString();
@@ -146,14 +164,11 @@ namespace Diplomacy.ViewModel
         {
             base.RefreshValues();
             ParticipatingClans.Clear();
-            foreach (var clan in RebelFaction.Clans)
-            {
-                var vm = new RebelFactionParticipantVM(clan, RebelFaction, _onComplete);
-                if (clan == RebelFaction.SponsorClan)
-                    SponsorClan = vm;
-                else
-                    ParticipatingClans.Add(vm);
-            }
+            IsLeaderKnown = SecretPlotManager.IsLeaderKnown(RebelFaction);
+            // The leader's panel is hidden while they are unknown, but its data source can't be missing.
+            SponsorClan = new RebelFactionParticipantVM(RebelFaction.SponsorClan, RebelFaction, _onComplete);
+            foreach (var clan in SecretPlotManager.GetSuspects(RebelFaction).Where(c => !IsLeaderKnown || c != RebelFaction.SponsorClan))
+                ParticipatingClans.Add(new RebelFactionParticipantVM(clan, RebelFaction, _onComplete));
 
             ShouldAllowJoin = JoinFactionAction.CanApply(Clan.PlayerClan, RebelFaction, out _);
 
@@ -161,7 +176,8 @@ namespace Diplomacy.ViewModel
             FactionStrength = (int) Math.Round(RebelFaction.FactionStrength);
             LoyalistStrength = (int) Math.Round(RebelFaction.LoyalistStrength);
             TotalStrength = FactionStrength + LoyalistStrength;
-            ShouldShowBalanceOfPower = !RebelFaction.AtWar;
+            ShouldShowMembership = !RebelFaction.AtWar;
+            ShouldShowBalanceOfPower = !RebelFaction.AtWar && !SecretPlotManager.IsSecret(RebelFaction);
             ShouldShowStartRebellion = RebelFaction.SponsorClan == Clan.PlayerClan;
             ShouldAllowStartRebellion = ShouldShowStartRebellion && FactionStrength > LoyalistStrength;
             ShouldShowRecruitSupport = Settings.Instance!.EnablePlayerFactionRecruitment
@@ -169,7 +185,8 @@ namespace Diplomacy.ViewModel
                                        && !RebelFaction.ParentKingdom.GetRebelFactions().Any(f => f.AtWar);
             // Once the rebellion starts, the rebel kingdom has already taken its name from the faction.
             ShouldShowRename = RebelFaction.SponsorClan == Clan.PlayerClan && !RebelFaction.AtWar;
-            FactionName = RebelFaction.Name.ToString();
+            ShouldShowSuspectActions = SecretPlotManager.CanPlayerAct(RebelFaction) && SecretPlotManager.GetSuspects(RebelFaction).Count > 0;
+            FactionName = SecretPlotManager.GetKnownName(RebelFaction).ToString();
 
             var bopSize = 300;
             var offset = Convert.ToInt32((RebelFaction.RequiredStrengthRatio - 0.5f) * bopSize);
@@ -180,7 +197,8 @@ namespace Diplomacy.ViewModel
         public void OnJoin()
         {
             RebelFaction.AddClan(Clan.PlayerClan);
-            RefreshValues();
+            // members know everything about their faction, so the whole entry changes
+            _refreshParent();
         }
 
         [UsedImplicitly]
@@ -254,6 +272,27 @@ namespace Diplomacy.ViewModel
                 RebelFaction.Rename(name);
                 RefreshValues();
             });
+        }
+
+        [UsedImplicitly]
+        public void OnDealWithSuspects()
+        {
+            RefreshValues();
+            if (!ShouldShowSuspectActions)
+                return;
+            SuspectInquiry.Show(RebelFaction,
+                leader =>
+                {
+                    Campaign.Current.EncyclopediaManager.GoToLink(leader.EncyclopediaLink);
+                    _onComplete();
+                },
+                clan =>
+                {
+                    // An arrest can disband an army or start a civil war, which the kingdom screen isn't prepared for.
+                    if (Game.Current.GameStateManager.ActiveState is KingdomState) Game.Current.GameStateManager.PopState();
+                    ArrestPlotterAction.Apply(clan, RebelFaction);
+                    _refreshParent();
+                });
         }
 
         [UsedImplicitly]

@@ -1,13 +1,11 @@
 ﻿using Diplomacy.CivilWar;
 using Diplomacy.CivilWar.Actions;
 using Diplomacy.CivilWar.Factions;
-using Diplomacy.CivilWar.Scoring;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.DiplomaticAction.WarPeace;
 using Diplomacy.Extensions;
 using Diplomacy.WarExhaustion;
 
-using System;
-using System.Collections.Generic;
 using System.Linq;
 
 using TaleWorlds.CampaignSystem;
@@ -101,7 +99,11 @@ namespace Diplomacy.CampaignBehaviors
 
             foreach (var rebelFaction in RebelFactionManager.GetRebelFaction(kingdom).Where(x => x.Clans.Contains(rulingClan)).ToList())
             {
-                LeaveFactionAction.Apply(rulingClan, rebelFaction);
+                // This also covers an elected claimant, as the throne changes hands before the election is concluded.
+                if (rebelFaction is ClaimThroneFaction claim && claim.SponsorClan == rulingClan)
+                    claim.DisbandBecauseClaimantRules();
+                else
+                    LeaveFactionAction.Apply(rulingClan, rebelFaction);
             }
         }
 
@@ -203,7 +205,8 @@ namespace Diplomacy.CampaignBehaviors
             else
             {
                 // if rebel faction has enough support, start rebellion
-                if (!ownFaction.AtWar && ownFaction.HasCriticalSupport && rand < Settings.Instance!.DailyChanceToStartCivilWar)
+                if (!ownFaction.AtWar && ownFaction.HasCriticalSupport && rand < Settings.Instance!.DailyChanceToStartCivilWar
+                    && SecretPlotManager.CanRebel(ownFaction))
                 {
                     StartRebellionAction.Apply(ownFaction);
                     // need to return as starting a rebellion eliminates all other factions and we don't want to continue calculating
@@ -224,22 +227,10 @@ namespace Diplomacy.CampaignBehaviors
 
         private void ConsiderJoiningRebelFaction(Clan clan)
         {
-            var scores = new List<Tuple<RebelFaction, ExplainedNumber>>();
-            foreach (var faction in RebelFactionManager.GetRebelFaction(clan.Kingdom).Where(x => !x.Clans.Contains(clan)).ToList())
+            // score + random chance
+            if (JoinFactionAction.Choose(clan) is { } factionToJoin)
             {
-                scores.Add(new(faction, RebelFactionScoringModel.GetDemandScore(clan, faction)));
-            }
-
-            var bestFactionToJoin = scores.OrderByDescending(x => x.Item2.ResultNumber).FirstOrDefault()?.Item1;
-            if (bestFactionToJoin != null)
-            {
-                var shouldJoinFaction = JoinFactionAction.ShouldApply(clan, bestFactionToJoin);
-
-                // score + random chance
-                if (shouldJoinFaction)
-                {
-                    JoinFactionAction.Apply(clan, bestFactionToJoin);
-                }
+                JoinFactionAction.Apply(clan, factionToJoin);
             }
         }
 
@@ -249,13 +240,10 @@ namespace Diplomacy.CampaignBehaviors
             if (kingdom.IsRebelKingdom() || !CreateFactionAction.CanApply(clan, default, out _))
                 return;
 
-            var rebelFactionScore = RebelFactionScoringModel.GetDemandScore(clan).OrderByDescending(x => x.Value.ResultNumber).First();
-
-            var shouldStartFaction = CreateFactionAction.ShouldApply(rebelFactionScore.Key);
             // score + random chance
-            if (shouldStartFaction)
+            if (CreateFactionAction.Choose(clan) is { } factionToStart)
             {
-                CreateFactionAction.Apply(rebelFactionScore.Key);
+                CreateFactionAction.Apply(factionToStart);
             }
         }
 

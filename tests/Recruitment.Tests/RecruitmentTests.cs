@@ -23,7 +23,7 @@ namespace Recruitment.Tests
         public RecruitmentTests()
         {
             CampaignTime.NowDays = 100;
-            Settings.Instance = new();
+            Settings.Instance = new() { EnableSecretPlots = false };
             _player = new() { Kingdom = _kingdom, Influence = 100 };
             _target = new() { Kingdom = _kingdom, Support = 75 };
             Clan.PlayerClan = _player;
@@ -58,6 +58,22 @@ namespace Recruitment.Tests
             _faction.Name = new("The Meroc Pact");
             JoinFactionAction.Apply(_target, _faction);
             Assert.Equal("Clan Dey Meroc has joined your faction, The Meroc Pact.", Assert.Single(InformationManager.Messages).Information);
+        }
+
+        [Fact]
+        public void SupporterOfOneClaimJoinsAnotherDemandButNoRivalClaim()
+        {
+            _target.Support = 100;
+            RebelFaction NewClaim() => new() { SponsorClan = new() { Kingdom = _kingdom }, ParentKingdom = _kingdom, RebelDemandType = RebelDemandType.ClaimThrone };
+            var (claim, rivalClaim) = (NewClaim(), NewClaim());
+            claim.AddClan(_target);
+            // the rival comes first, so it is the first choice
+            _kingdom.Factions.Clear();
+            _kingdom.Factions.AddRange(new[] { rivalClaim, claim, _faction });
+
+            Assert.Same(_faction, JoinFactionAction.Choose(_target));
+            _kingdom.Factions.Remove(_faction);
+            Assert.Null(JoinFactionAction.Choose(_target));
         }
 
         [Fact]
@@ -101,8 +117,28 @@ namespace Recruitment.Tests
         }
 
         [Theory]
+        [InlineData(RebelDemandType.ClaimThrone, RebelDemandType.ClaimThrone, false)]
+        [InlineData(RebelDemandType.ClaimThrone, RebelDemandType.Abdication, true)]
+        [InlineData(RebelDemandType.Abdication, RebelDemandType.ClaimThrone, true)]
+        public void ClansSupportOnlyOneClaimant(RebelDemandType supported, RebelDemandType asked, bool canJoin)
+        {
+            var other = NewFaction(supported);
+            other.SponsorClan = new() { Kingdom = _kingdom };
+            other.AddClan(_target);
+            _faction.RebelDemandType = asked;
+
+            Assert.Equal(canJoin, JoinFactionAction.CanApply(_target, _faction, out var reason));
+            if (!canJoin)
+                Assert.Contains("claims the throne for another clan", reason!.ToString());
+            // and it doesn't make them leave the faction they are in
+            _target.Support = 100;
+            Assert.True(JoinFactionAction.ShouldRemain(_target, other));
+        }
+
+        [Theory]
         [InlineData(RebelDemandType.Abdication)]
         [InlineData(RebelDemandType.Secession)]
+        [InlineData(RebelDemandType.ClaimThrone)]
         public void ExistingSupporterStaysWithoutPledgeWhenItsScoreMeetsTheThreshold(RebelDemandType demand)
         {
             _faction.RebelDemandType = demand;

@@ -102,6 +102,7 @@ namespace Diplomacy.PatchTools
         {
             new RebelKingdomPatches(),
             new NPCEquipmentsCampaignBehaviorPatch(),
+            new PlayerCaptivityPatch(),
         };
     }
 }

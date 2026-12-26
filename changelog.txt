@@ -1,4 +1,23 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.5.8
+Game Versions: v1.4.0, v1.4.1, v1.4.2, v1.4.3, v1.4.4, v1.4.5, v1.4.6, v1.4.7, v1.4.8, v1.5.1, v1.5.2, v1.5.3, v1.5.4, v1.5.5, v1.5.6, v1.5.7
+* Added secret plots. Rebel factions gather in secret, and you learn of the ones in your kingdom from intercepted letters. A letter can name a suspect, prove a clan's guilt or reveal the demand, but rumors sometimes point at the innocent. Every plot in your kingdom leaves at least one clue, and its rebellion doesn't start until 10 days after it unless you provoke it. As a vassal you can join a plot you have found.
+* Rulers can act on plots. Speak to a suspect in person or by messenger to find out whether they are lying. Proven plotters can be bought off, blackmailed for influence, or turned into informants, who bring in more letters and stay loyal when the rebellion starts. Deal With Suspects on the Factions screen has a suspect's leader arrested. With proof they end up in your dungeon, and arresting the leader of a plot ends it. Without proof the plotters rise at once, joined by every clan that nearly supported them.
+* Secret plots work in existing campaigns, where factions that already exist stay public. They can be disabled at any time under Civil Wars, which also has settings for the chance of clues and false leads, the warning time, the price of buying plotters off and how long they stay out of plots. A message introduces the feature once after updating.
+* Added a new rebel demand, Claim the Throne. Lords of clan tier 4 or higher can start a civil war to become the ruler themselves. If they win, the kingdom reunites, everyone gets their fiefs back and the claimant is crowned without an election, while the old ruler stays on as a vassal. Well-liked lords tend to claim the throne, and unpopular ones to secede. Clans can support only one claimant, and won't fight for one they dislike.
+* Claiming the throne has its own costs and payoffs. It takes twice the influence of other demands. The crown is the claimant's only reward, but their supporters gain 200 influence and better relations with the new ruler. The losing side's leader loses 500 influence and forfeits a fief, unless it is their last, and the kingdom votes on who gets it. A defeated claimant is also imprisoned, which holds the player for 7 days.
+* Claims to the throne work in existing campaigns. A campaign saved with one can't be loaded in older versions of the mod.
+* Added an Italian translation and the missing French and Korean translations. Thanks to everyone translating on Crowdin! (#350)
+* Fixed a crash on the campaign map when a clan considered defecting to a kingdom without fiefs.
+* Fixed crashes when talking to clans left behind in a kingdom that a civil war had destroyed, or when staying in their towns. Older saves release these clans when loaded.
+* Fixed a freeze or crash when a messenger arrived and the conversation started.
+* Fixed minor clans hired by rebels becoming vassals at the end of a civil war, which let the kingdom vote them fiefs. Clans selling a fief to reduce corruption no longer sell to minor clans either.
+* Fixed the Korean and Spanish translations never being loaded, which left the mod in English.
+* Fixed many Polish messages showing the text of a different message.
+* Fixed the mod turning off the game's own grammar rules in English, German, Polish, Russian and Spanish.
+* Fixed the War Strategy menu on the Kingdom screen opening behind the screen with UIExtenderEx v3, which made it impossible to change the strategy.
+* Fixed the election after a successful abdication war being held in the wrong kingdom if the leader of the rebels had left for another one during the war.
+---------------------------------------------------------------------------------------------------
 Version: 1.5.7
 Game Versions: v1.4.0, v1.4.1, v1.4.2, v1.4.3, v1.4.4, v1.4.5, v1.4.6, v1.4.7, v1.4.8, v1.5.1, v1.5.2, v1.5.3, v1.5.4, v1.5.5, v1.5.6, v1.5.7
 * Adapted for the v1.5.6 and v1.5.7 beta game versions.

@@ -1,4 +1,5 @@
 ﻿using Diplomacy.CivilWar.Factions;
+using Diplomacy.CivilWar.Plots;
 using Diplomacy.Extensions;
 
 using System.Collections.Generic;
@@ -18,6 +19,15 @@ namespace Diplomacy.CivilWar.Actions
 
         public static void Apply(RebelFaction rebelFaction)
         {
+            var informants = SecretPlotManager.WithdrawInformants(rebelFaction);
+            if (informants.Count > 0)
+            {
+                SecretPlotMessages.ShowInformantsStayedLoyal(informants);
+                // a plot of nothing but informants has nobody left to rebel
+                if (!RebelFactionManager.GetRebelFaction(rebelFaction.ParentKingdom).Contains(rebelFaction))
+                    return;
+            }
+
             foreach (var rf in RebelFactionManager.GetRebelFaction(rebelFaction.ParentKingdom).ToList())
             {
                 if (rf == rebelFaction)
@@ -28,9 +38,9 @@ namespace Diplomacy.CivilWar.Actions
 
             if (rebelFaction.SponsorClan.IsEliminated)
             {
+                // The faction either ends with its leader or has a new one, who decides another day whether to rebel.
                 rebelFaction.RemoveClan(rebelFaction.SponsorClan);
-                if (RebelFactionManager.GetRebelFaction(rebelFaction.ParentKingdom).Any(x => x == rebelFaction))
-                    return;
+                return;
             }
 
             var rebelKingdomName = _TRebelKingdomName.CopyTextObject()

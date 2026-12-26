@@ -7,7 +7,7 @@
   </Constants>
   <Window>
     <!--Divider Widget-->
-    <EncyclopediaDividerWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" CollapseIndicator="PlacementListPanel\CollapseIndicator" ItemListWidget="*ItemList" UpdateChildrenStates="true" DoNotPassEventsToChildren="true">
+    <EncyclopediaDividerButtonWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" CollapseIndicator="PlacementListPanel\CollapseIndicator" ItemListWidget="*ItemList" UpdateChildrenStates="true" DoNotPassEventsToChildren="true">
       <Children>
 
         <ListPanel Id="PlacementListPanel" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" UpdateChildrenStates="true">
@@ -23,6 +23,6 @@
         </ListPanel>
 
       </Children>
-    </EncyclopediaDividerWidget>
+    </EncyclopediaDividerButtonWidget>
   </Window>
 </Prefab>

@@ -43,6 +43,7 @@
 
 
                     <Widget WidthSizePolicy = "StretchToParent" PositionYOffset="48" HeightSizePolicy = "Fixed" SuggestedHeight="2" HorizontalAlignment="Center" VerticalAlignment="Top" Sprite="GradientDivider_9" AlphaFactor="0.4" MarginLeft="10" MarginRight="10"/>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" MarginLeft="60" MarginRight="60" MarginTop="100" VerticalAlignment="Top" Brush="Encyclopedia.SubPage.Info.Text" Brush.TextHorizontalAlignment="Center" Text="@NoFactionsText" IsVisible="@HasNoFactions"/>
                     <Widget Id="ScrollContainer" PositionYOffset="50" HeightSizePolicy="Fixed" SuggestedHeight="700" WidthSizePolicy="StretchToParent" DoNotAcceptEvents="true" VerticalAlignment="Top">
                       <Children>
                         <ScrollbarWidget HeightSizePolicy="StretchToParent" WidthSizePolicy="Fixed" Id="RightSideScrollbar" SuggestedWidth="20" MinValue="0" MaxValue="100" AlignmentAxis="Vertical" HorizontalAlignment="Left" VerticalAlignment="Center" Handle="RightSideScrollbarHandle">
